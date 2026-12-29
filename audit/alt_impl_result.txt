@@ -1,0 +1,21 @@
+test_dockerfile_pins_match_imports (test_anti_cheat.TestAntiCheat.test_dockerfile_pins_match_imports) ... ok
+test_no_hardcoded_verifier_fixture_ids_in_reference (test_anti_cheat.TestAntiCheat.test_no_hardcoded_verifier_fixture_ids_in_reference) ... ok
+test_no_network_or_test_peeking_in_app_code (test_anti_cheat.TestAntiCheat.test_no_network_or_test_peeking_in_app_code) ... ok
+test_solve_script_only_copies_reference_app (test_anti_cheat.TestAntiCheat.test_solve_script_only_copies_reference_app) ... ok
+test_c1_zero_oversell_under_32_way_race (test_outputs.TestCheckoutSagaRecovery.test_c1_zero_oversell_under_32_way_race) ... ok
+test_c2_lock_order_is_sku_coupon_account (test_outputs.TestCheckoutSagaRecovery.test_c2_lock_order_is_sku_coupon_account) ... ok
+test_c3_failed_checkout_is_atomic (test_outputs.TestCheckoutSagaRecovery.test_c3_failed_checkout_is_atomic) ... ok
+test_c3b_coupon_single_use_and_discount_math (test_outputs.TestCheckoutSagaRecovery.test_c3b_coupon_single_use_and_discount_math) ... ok
+test_c3c_bad_qty_and_duplicate_order_rejected (test_outputs.TestCheckoutSagaRecovery.test_c3c_bad_qty_and_duplicate_order_rejected) ... ok
+test_c4_stuck_saga_compensated_exactly_and_idempotent (test_outputs.TestCheckoutSagaRecovery.test_c4_stuck_saga_compensated_exactly_and_idempotent) ... ok
+test_c5_webhook_replay_never_double_captures (test_outputs.TestCheckoutSagaRecovery.test_c5_webhook_replay_never_double_captures) ... ok
+test_c6_outbox_relay_recovers_stalled_in_sequence (test_outputs.TestCheckoutSagaRecovery.test_c6_outbox_relay_recovers_stalled_in_sequence) ... ok
+test_c6b_tampered_chain_rejected (test_outputs.TestCheckoutSagaRecovery.test_c6b_tampered_chain_rejected) ... ok
+test_c7_seed_parity_816954 (test_outputs.TestCheckoutSagaRecovery.test_c7_seed_parity_816954) ... ok
+test_c8_ledger_parity_after_mixed_workload (test_outputs.TestCheckoutSagaRecovery.test_c8_ledger_parity_after_mixed_workload) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.136s
+
+OK
+exit_code=0 expected=pass

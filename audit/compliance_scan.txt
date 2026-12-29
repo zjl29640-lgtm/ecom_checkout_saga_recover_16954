@@ -1,0 +1,6 @@
+banned_dependency_hits=0
+dockerfile_pins: [('fastapi', '0.115.6'), ('uvicorn', '0.32.1'), ('pydantic', '2.10.3'), ('pg8000', '1.31.2'), ('pytest', '8.3.4')]
+compose_internal_network: True
+compose_network_mode_none: False
+spdx_deps: fastapi MIT, uvicorn BSD-3-Clause, pydantic MIT, pg8000 BSD-3-Clause, pytest MIT, python PSF-2.0, postgres PostgreSQL
+copyleft_hits=0

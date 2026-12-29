@@ -1,0 +1,42 @@
+{
+  "nodes": [
+    {
+      "id": "M1",
+      "title": "Faulty baseline and seed parity",
+      "hours": "0-10"
+    },
+    {
+      "id": "M2",
+      "title": "Ordered locks and atomic checkout",
+      "hours": "10-16"
+    },
+    {
+      "id": "M3",
+      "title": "Idempotent payment callbacks",
+      "hours": "16-20"
+    },
+    {
+      "id": "M4",
+      "title": "Saga compensation and outbox recovery",
+      "hours": "20-24"
+    }
+  ],
+  "edges": [
+    [
+      "M1",
+      "M2"
+    ],
+    [
+      "M2",
+      "M3"
+    ],
+    [
+      "M2",
+      "M4"
+    ],
+    [
+      "M3",
+      "M4"
+    ]
+  ]
+}

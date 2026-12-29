@@ -1,0 +1,14 @@
+{
+  "milestone": "M2",
+  "reference_files": [
+    "inventory_lock.py",
+    "checkout_api.py"
+  ],
+  "tests": [
+    "test_c1_zero_oversell_under_32_way_race",
+    "test_c2_lock_order_is_sku_coupon_account",
+    "test_c3_failed_checkout_is_atomic",
+    "test_c3b_coupon_single_use_and_discount_math",
+    "test_c3c_bad_qty_and_duplicate_order_rejected"
+  ]
+}

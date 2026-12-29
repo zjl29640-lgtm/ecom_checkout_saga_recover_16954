@@ -1,0 +1,8 @@
+{
+  "milestone": "M1",
+  "reference_files": [],
+  "tests": [
+    "NOP_FAILS"
+  ],
+  "note": "faulty baseline must fail the verifier"
+}

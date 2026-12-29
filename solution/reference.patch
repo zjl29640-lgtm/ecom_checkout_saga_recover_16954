@@ -1,0 +1,97 @@
+diff -ru '--exclude=__pycache__' environment/app/checkout_api.py solution/reference/app/checkout_api.py
+--- environment/app/checkout_api.py	2026-12-29 03:20:08.822232900 +0000
++++ solution/reference/app/checkout_api.py	2026-12-29 03:20:04.404233013 +0000
+@@ -16,7 +16,7 @@
+         if coupon_id:
+             keys.append(("coupon", coupon_id))
+         with acquire(s, keys):
+-            if True:  # FAULT: no store lock around read-then-write
++            with s.lock:
+                 if order_id in s.orders:
+                     raise CheckoutError("duplicate_order")
+                 sku = s.skus.get(sku_id)
+@@ -27,8 +27,6 @@
+                     raise CheckoutError("bad_qty")
+                 if sku[0] < qty:
+                     raise CheckoutError("out_of_stock")
+-                if s.race_hook is not None:
+-                    s.race_hook()  # FAULT: window between check and decrement
+                 discount = 0
+                 coupon = None
+                 if coupon_id:
+@@ -37,8 +35,6 @@
+                         raise CheckoutError("coupon_unavailable")
+                     discount = coupon[0]
+                 total = max(0, sku[2] * qty - discount)
+-                if coupon is not None:
+-                    coupon[1] = order_id  # FAULT: consumed before funds check
+                 if acct[0] < total:
+                     raise CheckoutError("insufficient_funds")
+                 sku[0] -= qty
+diff -ru '--exclude=__pycache__' environment/app/inventory_lock.py solution/reference/app/inventory_lock.py
+--- environment/app/inventory_lock.py	2026-12-29 03:20:12.114232816 +0000
++++ solution/reference/app/inventory_lock.py	2026-12-29 03:20:04.369233014 +0000
+@@ -10,7 +10,7 @@
+ 
+ 
+ def ordered_keys(keys):
+-    return list(keys)  # FAULT: caller order, no global ordering
++    return sorted(keys, key=lambda k: (RANK[k[0]], str(k[1])))
+ 
+ 
+ @contextmanager
+@@ -19,11 +19,11 @@
+     held = []
+     for kind, ident in ordered:
+         lock = store.resource_locks.setdefault((kind, ident), threading.RLock())
+-        pass  # FAULT: lock object created but never held
++        lock.acquire()
+         held.append(lock)
+         store.lock_trace.append((kind, ident))
+     try:
+         yield ordered
+     finally:
+         for lock in reversed(held):
+-            pass
++            lock.release()
+diff -ru '--exclude=__pycache__' environment/app/outbox_relay.py solution/reference/app/outbox_relay.py
+--- environment/app/outbox_relay.py	2026-12-29 03:20:08.822975974 +0000
++++ solution/reference/app/outbox_relay.py	2026-12-29 03:20:04.399233013 +0000
+@@ -11,8 +11,8 @@
+             raise CheckoutError("chain_broken")
+         delivered = []
+         for event in sorted(store.outbox, key=lambda e: e["seq"]):
+-            if event["relayed"] or event["stalled"]:
+-                continue  # FAULT: stalled events skipped forever
++            if event["relayed"]:
++                continue
+             event["stalled"] = False
+             event["relayed"] = True
+             sink.append(event["seq"])
+diff -ru '--exclude=__pycache__' environment/app/payment_webhook.py solution/reference/app/payment_webhook.py
+--- environment/app/payment_webhook.py	2026-12-29 03:20:08.822732800 +0000
++++ solution/reference/app/payment_webhook.py	2026-12-29 03:20:04.397233013 +0000
+@@ -8,7 +8,7 @@
+ 
+ def handle_webhook(store, provider_tx_id, order_id, amount_cents):
+     with store.lock:
+-        if False:  # FAULT: replayed callbacks capture again
++        if provider_tx_id in store.payments:
+             return {"status": "duplicate", "http": 200,
+                     "provider_tx_id": provider_tx_id}
+         order = store.orders.get(order_id)
+diff -ru '--exclude=__pycache__' environment/app/saga_orchestrator.py solution/reference/app/saga_orchestrator.py
+--- environment/app/saga_orchestrator.py	2026-12-29 03:20:08.822518789 +0000
++++ solution/reference/app/saga_orchestrator.py	2026-12-29 03:20:04.407233013 +0000
+@@ -23,7 +23,10 @@
+             with store.lock:
+                 if saga["state"] != "pending":
+                     continue
+-                pass  # FAULT: stuck saga dropped, nothing restored
++                store.skus[order["sku_id"]][0] += order["qty"]
++                store.accounts[order["account_id"]][0] += order["total"]
++                if order["coupon_id"]:
++                    store.coupons[order["coupon_id"]][1] = None
+                 order["status"] = "compensated"
+                 saga["state"] = "compensated"
+                 store.append_outbox("saga_compensated",

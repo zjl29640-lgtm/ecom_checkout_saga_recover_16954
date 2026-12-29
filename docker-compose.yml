@@ -1,0 +1,22 @@
+services:
+  app:
+    build: .
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://checkout:checkout@db:5432/checkout
+    networks:
+      - offline_net
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: checkout
+      POSTGRES_PASSWORD: checkout
+      POSTGRES_DB: checkout
+    volumes:
+      - ./environment/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    networks:
+      - offline_net
+networks:
+  offline_net:
+    internal: true

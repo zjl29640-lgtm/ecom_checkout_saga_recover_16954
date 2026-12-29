@@ -1,0 +1,16 @@
+name: ecom_checkout_saga_recover_16954
+category: B4 fault diagnosis and recovery
+domain: e-commerce transactions
+difficulty: expert
+seed: 816954
+instruction: instruction.md
+environment: environment
+solution: solution/solve.sh
+tests: tests
+resources:
+  cpus: 2
+  memory_gb: 1.5
+  build_seconds_max: 90
+  verifier_seconds_max: 35
+network: offline
+milestones: milestones/DAG.json

@@ -1,0 +1,2 @@
+skus=120 accounts=400 coupons=200 events=3600 chain_ok=True snapshot=5b03608ef9720e083cba602dce8787d55550e2aacc7650fe90b29557bd5f4f8f
+skus=120 accounts=400 coupons=200 events=3600 chain_ok=True snapshot=5b03608ef9720e083cba602dce8787d55550e2aacc7650fe90b29557bd5f4f8f

@@ -1,0 +1,68 @@
+{
+  "dag_nodes": [
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+  ],
+  "dag_edges": [
+    [
+      "M1",
+      "M2"
+    ],
+    [
+      "M2",
+      "M3"
+    ],
+    [
+      "M2",
+      "M4"
+    ],
+    [
+      "M3",
+      "M4"
+    ]
+  ],
+  "dag_acyclic": true,
+  "trace_rows": 5,
+  "trace_has_wait_and_tokens": true,
+  "checkpoints": [
+    {
+      "milestone": "M1",
+      "replay_ok": true,
+      "exit_code": 1,
+      "tests": [
+        "NOP_FAILS"
+      ]
+    },
+    {
+      "milestone": "M2",
+      "replay_ok": true,
+      "exit_code": 0,
+      "tests": [
+        "test_c1_zero_oversell_under_32_way_race",
+        "test_c2_lock_order_is_sku_coupon_account",
+        "test_c3_failed_checkout_is_atomic",
+        "test_c3b_coupon_single_use_and_discount_math",
+        "test_c3c_bad_qty_and_duplicate_order_rejected"
+      ]
+    },
+    {
+      "milestone": "M3",
+      "replay_ok": true,
+      "exit_code": 0,
+      "tests": [
+        "test_c5_webhook_replay_never_double_captures"
+      ]
+    },
+    {
+      "milestone": "M4",
+      "replay_ok": true,
+      "exit_code": 0,
+      "tests": [
+        "ALL"
+      ]
+    }
+  ],
+  "all_ok": true
+}
