@@ -22,7 +22,7 @@ test_c7_seed_parity_816954 (test_outputs.TestCheckoutSagaRecovery.test_c7_seed_p
 test_c8_ledger_parity_after_mixed_workload (test_outputs.TestCheckoutSagaRecovery.test_c8_ledger_parity_after_mixed_workload) ... ok
 
 ----------------------------------------------------------------------
-Ran 22 tests in 0.201s
+Ran 22 tests in 0.222s
 
 OK
 exit_code=0 expected=pass
