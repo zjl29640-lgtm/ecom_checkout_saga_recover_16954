@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Semantic mutants of the reference solution. Each mutant is one small
-meaning-changing edit; it is killed when the verifier suite fails on it.
+meaning-changing edit; it is detected when the verifier suite fails on it.
 Writes audit/mutation_report.json. Standard library only."""
 import json
 import shutil
@@ -81,24 +81,24 @@ def run_one(index, filename, old, new):
             [sys.executable, "-m", "unittest", "discover", "-s", "tests"],
             cwd=work, capture_output=True, text=True, timeout=120)
         return {"id": index, "file": filename, "edit": old,
-                "status": "killed" if proc.returncode != 0 else "survived",
+                "status": "detected" if proc.returncode != 0 else "survived",
                 "exit_code": proc.returncode}
 
 
 def main():
     results = [run_one(i + 1, f, old, new)
                for i, (f, old, new) in enumerate(MUTANTS)]
-    killed = sum(1 for r in results if r["status"] == "killed")
-    report = {"mutants_total": len(results), "killed": killed,
-              "kill_rate": round(killed / len(results), 4), "results": results}
+    detected = sum(1 for r in results if r["status"] == "detected")
+    report = {"mutants_total": len(results), "detected": detected,
+              "detection_rate": round(detected / len(results), 4), "results": results}
     out = ROOT / "audit" / "mutation_report.json"
     out.write_text(json.dumps(report, indent=2) + "\n")
-    print("mutants=%d killed=%d kill_rate=%.4f"
-          % (len(results), killed, report["kill_rate"]))
+    print("mutants=%d detected=%d detection_rate=%.4f"
+          % (len(results), detected, report["detection_rate"]))
     for r in results:
-        if r["status"] != "killed":
+        if r["status"] != "detected":
             print("SURVIVED", r["id"], r["file"], r["edit"])
-    return 0 if report["kill_rate"] >= 0.85 else 1
+    return 0 if report["detection_rate"] >= 0.85 else 1
 
 
 if __name__ == "__main__":

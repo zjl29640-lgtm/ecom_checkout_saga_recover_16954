@@ -1,16 +1,16 @@
 drop-stuck-sagas exit_code=1 rejected=True
-  Ran 15 tests in 0.136s
+  Ran 15 tests in 0.151s
   
   FAILED (failures=2)
 skip-webhook-dedup exit_code=1 rejected=True
-  Ran 15 tests in 0.134s
+  Ran 15 tests in 0.133s
   
   FAILED (failures=1)
 skip-stalled-outbox exit_code=1 rejected=True
-  Ran 15 tests in 0.135s
+  Ran 15 tests in 0.132s
   
   FAILED (failures=1)
 global-sleep-instead-of-locks exit_code=1 rejected=True
-  Ran 15 tests in 0.368s
+  Ran 15 tests in 0.365s
   
   FAILED (failures=1)

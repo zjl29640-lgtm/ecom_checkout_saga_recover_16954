@@ -16,7 +16,7 @@ C1. Zero oversell. With stock 10 and 32 parallel checkouts of qty 1, exactly
 10 succeed, 22 fail with error code `out_of_stock`, and available quantity
 ends at 0, never negative. The store exposes `race_hook`, a callable the
 faulty code invokes between checking stock and decrementing it; a correct
-implementation must not leave a check-then-act window for it to exploit;
+implementation must not leave a check-then-act window for it to use;
 removing the hook invocation entirely is acceptable and the verifier does
 not require the hook to fire.
 
