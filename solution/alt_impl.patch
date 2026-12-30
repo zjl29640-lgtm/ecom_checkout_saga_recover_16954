@@ -1,8 +1,10 @@
+diff --git a/environment/app/checkout_api.py b/environment/app/checkout_api.py
+index 8b28c15..ca1d2d9 100644
 --- a/environment/app/checkout_api.py
 +++ b/environment/app/checkout_api.py
-@@ -35,45 +35,10 @@
+@@ -35,47 +35,10 @@ class CheckoutService:
          }
-
+ 
      def checkout(self, order_id, sku_id, qty, account_id, coupon_id=None):
 -        s = self.store
 -        keys = [("account", account_id), ("sku", sku_id)]
@@ -43,27 +45,30 @@
 -            s.append_outbox("order_created",
 -                            {"order_id": order_id, "total": total})
 -            return dict(order)
+-
 +        from .transaction_engine import place_order
-+
+ 
 +        return place_order(self.store, order_id, sku_id, qty,
 +                           account_id, coupon_id)
-
-
- def create_app(store):
+ 
+ def create_app(store, host="127.0.0.1", port=0):
+     """Build the ThreadingHTTPServer for this store.
+diff --git a/environment/app/inventory_lock.py b/environment/app/inventory_lock.py
+index 87f5feb..b784d93 100644
 --- a/environment/app/inventory_lock.py
 +++ b/environment/app/inventory_lock.py
-@@ -11,7 +11,9 @@
-
-
+@@ -11,7 +11,9 @@ RANK = {"sku": 0, "coupon": 1, "account": 2}
+ 
+ 
  def ordered_keys(keys):
 -    return list(keys)
 +    from .transaction_engine import sort_resource_keys
 +
 +    return sort_resource_keys(keys)
-
-
+ 
+ 
  def lock_for(store, kind, ident):
-@@ -29,11 +31,8 @@
+@@ -29,11 +31,8 @@ def trace_kinds(store):
  @contextmanager
  def acquire(store, keys):
      ordered = ordered_keys(keys)
@@ -79,11 +84,13 @@
          yield ordered
 -    finally:
 -        registered.clear()
+diff --git a/environment/app/outbox_relay.py b/environment/app/outbox_relay.py
+index 718ffd7..9d55ce7 100644
 --- a/environment/app/outbox_relay.py
 +++ b/environment/app/outbox_relay.py
-@@ -12,15 +12,6 @@
-
-
+@@ -12,15 +12,6 @@ def pending_count(store):
+ 
+ 
  def relay(store, sink):
 -    with store.lock:
 -        if not store.verify_chain():
@@ -100,11 +107,13 @@
 +    from .transaction_engine import deliver_outbox
 +
 +    return deliver_outbox(store, sink)
+diff --git a/environment/app/payment_webhook.py b/environment/app/payment_webhook.py
+index 44b2c7e..cad9b73 100644
 --- a/environment/app/payment_webhook.py
 +++ b/environment/app/payment_webhook.py
-@@ -13,24 +13,6 @@
-
-
+@@ -13,24 +13,6 @@ def capture_view(store, provider_tx_id):
+ 
+ 
  def handle_webhook(store, provider_tx_id, order_id, amount_cents):
 -    with store.lock:
 -        order = store.orders.get(order_id)
@@ -130,11 +139,13 @@
 +    from .transaction_engine import capture_payment
 +
 +    return capture_payment(store, provider_tx_id, order_id, amount_cents)
+diff --git a/environment/app/saga_orchestrator.py b/environment/app/saga_orchestrator.py
+index a6a7eba..34780db 100644
 --- a/environment/app/saga_orchestrator.py
 +++ b/environment/app/saga_orchestrator.py
-@@ -13,27 +13,6 @@
-
-
+@@ -13,27 +13,6 @@ def saga_view(store, order_id):
+ 
+ 
  def recover_stuck(store):
 -    recovered = 0
 -    for order_id in sorted(store.sagas):
@@ -163,6 +174,9 @@
 +    from .transaction_engine import compensate_pending
 +
 +    return compensate_pending(store)
+diff --git a/environment/app/transaction_engine.py b/environment/app/transaction_engine.py
+new file mode 100644
+index 0000000..324b7dd
 --- /dev/null
 +++ b/environment/app/transaction_engine.py
 @@ -0,0 +1,154 @@

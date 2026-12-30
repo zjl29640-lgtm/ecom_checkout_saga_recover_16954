@@ -1,6 +1,7 @@
-test_dockerfile_pins_match_imports (test_anti_cheat.TestAntiCheat.test_dockerfile_pins_match_imports) ... ok
-test_no_hardcoded_verifier_fixture_ids_in_solutions (test_anti_cheat.TestAntiCheat.test_no_hardcoded_verifier_fixture_ids_in_solutions) ... ok
-test_no_network_or_test_peeking_in_app_code (test_anti_cheat.TestAntiCheat.test_no_network_or_test_peeking_in_app_code) ... ok
+test_app_code_does_not_read_verifier_material (test_anti_cheat.TestAntiCheat.test_app_code_does_not_read_verifier_material) ... ok
+test_app_imports_stay_inside_allowlist (test_anti_cheat.TestAntiCheat.test_app_imports_stay_inside_allowlist) ... ok
+test_dockerfile_and_lockfile_alignment (test_anti_cheat.TestAntiCheat.test_dockerfile_and_lockfile_alignment) ... ok
+test_no_hardcoded_verifier_fixture_ids_in_patches (test_anti_cheat.TestAntiCheat.test_no_hardcoded_verifier_fixture_ids_in_patches) ... ok
 test_solve_script_applies_patches_without_network (test_anti_cheat.TestAntiCheat.test_solve_script_applies_patches_without_network) ... ok
 test_allocate_discount_sums_exactly (test_domain_modules.TestMoney.test_allocate_discount_sums_exactly) ... ok
 test_clamp_and_weighted_average_and_basket (test_domain_modules.TestMoney.test_clamp_and_weighted_average_and_basket) ... ok
@@ -48,6 +49,14 @@ test_exact_stock_boundary_and_coupon_equals_price (test_invariants_extra.TestExt
 test_incremental_relay_only_delivers_new_events (test_invariants_extra.TestExtraInvariants.test_incremental_relay_only_delivers_new_events) ... FAIL
 test_randomized_workload_keeps_ledger_parity (test_invariants_extra.TestExtraInvariants.test_randomized_workload_keeps_ledger_parity) ... FAIL
 test_schema_mirrors_store_constraints (test_invariants_extra.TestExtraInvariants.test_schema_mirrors_store_constraints) ... ok
+test_a_health_schema_and_cache_command_growth (test_live_integration.TestLiveIntegration.test_a_health_schema_and_cache_command_growth) ... skipped 'live infrastructure not configured'
+test_b_checkout_persists_to_postgres_and_redis (test_live_integration.TestLiveIntegration.test_b_checkout_persists_to_postgres_and_redis) ... skipped 'live infrastructure not configured'
+test_c_failed_checkout_is_atomic_over_http (test_live_integration.TestLiveIntegration.test_c_failed_checkout_is_atomic_over_http) ... skipped 'live infrastructure not configured'
+test_d_webhook_replay_captures_once_over_http (test_live_integration.TestLiveIntegration.test_d_webhook_replay_captures_once_over_http) ... skipped 'live infrastructure not configured'
+test_e_saga_compensation_restores_over_http (test_live_integration.TestLiveIntegration.test_e_saga_compensation_restores_over_http) ... skipped 'live infrastructure not configured'
+test_f_relay_delivers_stalled_events_over_http (test_live_integration.TestLiveIntegration.test_f_relay_delivers_stalled_events_over_http) ... skipped 'live infrastructure not configured'
+test_g_lock_trace_order_over_http (test_live_integration.TestLiveIntegration.test_g_lock_trace_order_over_http) ... skipped 'live infrastructure not configured'
+test_h_concurrent_http_checkout_never_oversells (test_live_integration.TestLiveIntegration.test_h_concurrent_http_checkout_never_oversells) ... skipped 'live infrastructure not configured'
 test_c1_zero_oversell_under_32_way_race (test_outputs.TestCheckoutSagaRecovery.test_c1_zero_oversell_under_32_way_race) ... FAIL
 test_c2_lock_order_is_sku_coupon_account (test_outputs.TestCheckoutSagaRecovery.test_c2_lock_order_is_sku_coupon_account) ... FAIL
 test_c3_failed_checkout_is_atomic (test_outputs.TestCheckoutSagaRecovery.test_c3_failed_checkout_is_atomic) ... FAIL
@@ -64,10 +73,10 @@ test_c8_ledger_parity_after_mixed_workload (test_outputs.TestCheckoutSagaRecover
 ERROR: test_replay_wins_over_amount_and_order_checks (test_edge_cases.TestWebhookEdges.test_replay_wins_over_amount_and_order_checks)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmzibNcHWZ/repo/tests/test_edge_cases.py", line 140, in test_replay_wins_over_amount_and_order_checks
+  File "/tmp/tmp.LqFPKreHnE/repo/tests/test_edge_cases.py", line 140, in test_replay_wins_over_amount_and_order_checks
     replay = handle_webhook(store, "tx-1", "missing-order", 999999)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.dmzibNcHWZ/repo/environment/app/payment_webhook.py", line 19, in handle_webhook
+  File "/tmp/tmp.LqFPKreHnE/repo/environment/app/payment_webhook.py", line 19, in handle_webhook
     raise CheckoutError("not_found")
 app.store.CheckoutError: not_found
 
@@ -75,7 +84,7 @@ app.store.CheckoutError: not_found
 FAIL: test_acquire_yields_ordered_keys (test_edge_cases.TestErrorPrecedence.test_acquire_yields_ordered_keys)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmzibNcHWZ/repo/tests/test_edge_cases.py", line 123, in test_acquire_yields_ordered_keys
+  File "/tmp/tmp.LqFPKreHnE/repo/tests/test_edge_cases.py", line 123, in test_acquire_yields_ordered_keys
     self.assertEqual(ordered, [("sku", "s1"), ("account", "a1")])
 AssertionError: Lists differ: [('account', 'a1'), ('sku', 's1')] != [('sku', 's1'), ('account', 'a1')]
 
@@ -90,7 +99,7 @@ First differing element 0:
 FAIL: test_every_failure_leaves_state_untouched (test_edge_cases.TestErrorPrecedence.test_every_failure_leaves_state_untouched)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmzibNcHWZ/repo/tests/test_edge_cases.py", line 100, in test_every_failure_leaves_state_untouched
+  File "/tmp/tmp.LqFPKreHnE/repo/tests/test_edge_cases.py", line 100, in test_every_failure_leaves_state_untouched
     self.assertEqual(state_of(store), before, args)
 AssertionError: {'sku[1015 chars]200, 'e'], 'cpn-2': [200, None]}, 'orders': {}[42 chars]': 0} != {'sku[1015 chars]200, None], 'cpn-2': [200, None]}, 'orders': {[43 chars]': 0}
 Diff is 1888 characters long. Set self.maxDiff to None to see it. : ('e', 'sku-flash', 1, 'acct-00', 'cpn-1')
@@ -99,7 +108,7 @@ Diff is 1888 characters long. Set self.maxDiff to None to see it. : ('e', 'sku-f
 FAIL: test_lock_trace_records_failed_checkout_in_order (test_edge_cases.TestErrorPrecedence.test_lock_trace_records_failed_checkout_in_order)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmzibNcHWZ/repo/tests/test_edge_cases.py", line 107, in test_lock_trace_records_failed_checkout_in_order
+  File "/tmp/tmp.LqFPKreHnE/repo/tests/test_edge_cases.py", line 107, in test_lock_trace_records_failed_checkout_in_order
     self.assertEqual(store.lock_trace, [
 AssertionError: Lists differ: [('account', 'acct-00'), ('sku', 'sku-flash'), ('coupon', 'cpn-1')] != [('sku', 'sku-flash'), ('coupon', 'cpn-1'), ('account', 'acct-00')]
 
@@ -114,7 +123,7 @@ First differing element 0:
 FAIL: test_ordered_keys_string_tie_break (test_edge_cases.TestErrorPrecedence.test_ordered_keys_string_tie_break)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmzibNcHWZ/repo/tests/test_edge_cases.py", line 114, in test_ordered_keys_string_tie_break
+  File "/tmp/tmp.LqFPKreHnE/repo/tests/test_edge_cases.py", line 114, in test_ordered_keys_string_tie_break
     self.assertEqual(ordered_keys(keys), [
 AssertionError: Lists differ: [('account', 'a10'), ('sku', 's2'), ('accoun[39 chars]10')] != [('sku', 's10'), ('sku', 's2'), ('coupon', '[39 chars]a2')]
 
@@ -135,7 +144,7 @@ First differing element 0:
 FAIL: test_compensation_restores_each_balance_exactly (test_edge_cases.TestSagaAndRelayEdges.test_compensation_restores_each_balance_exactly)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmzibNcHWZ/repo/tests/test_edge_cases.py", line 190, in test_compensation_restores_each_balance_exactly
+  File "/tmp/tmp.LqFPKreHnE/repo/tests/test_edge_cases.py", line 190, in test_compensation_restores_each_balance_exactly
     self.assertEqual(store.skus["sku-flash"][0], 7)
 AssertionError: 4 != 7
 
@@ -143,7 +152,7 @@ AssertionError: 4 != 7
 FAIL: test_relay_clears_flags_and_returns_sink_values (test_edge_cases.TestSagaAndRelayEdges.test_relay_clears_flags_and_returns_sink_values)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmzibNcHWZ/repo/tests/test_edge_cases.py", line 212, in test_relay_clears_flags_and_returns_sink_values
+  File "/tmp/tmp.LqFPKreHnE/repo/tests/test_edge_cases.py", line 212, in test_relay_clears_flags_and_returns_sink_values
     self.assertEqual(delivered, [1, 2, 3])
 AssertionError: Lists differ: [2] != [1, 2, 3]
 
@@ -162,7 +171,7 @@ First extra element 1:
 FAIL: test_concurrent_recovery_restores_exactly_once (test_invariants_extra.TestExtraInvariants.test_concurrent_recovery_restores_exactly_once)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmzibNcHWZ/repo/tests/test_invariants_extra.py", line 104, in test_concurrent_recovery_restores_exactly_once
+  File "/tmp/tmp.LqFPKreHnE/repo/tests/test_invariants_extra.py", line 104, in test_concurrent_recovery_restores_exactly_once
     self.assertEqual(store.skus["sku-flash"][0], 5)
 AssertionError: 3 != 5
 
@@ -170,7 +179,7 @@ AssertionError: 3 != 5
 FAIL: test_concurrent_webhook_replay_captures_once (test_invariants_extra.TestExtraInvariants.test_concurrent_webhook_replay_captures_once)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmzibNcHWZ/repo/tests/test_invariants_extra.py", line 87, in test_concurrent_webhook_replay_captures_once
+  File "/tmp/tmp.LqFPKreHnE/repo/tests/test_invariants_extra.py", line 87, in test_concurrent_webhook_replay_captures_once
     self.assertEqual(results.count("captured"), 1)
 AssertionError: 16 != 1
 
@@ -178,7 +187,7 @@ AssertionError: 16 != 1
 FAIL: test_incremental_relay_only_delivers_new_events (test_invariants_extra.TestExtraInvariants.test_incremental_relay_only_delivers_new_events)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmzibNcHWZ/repo/tests/test_invariants_extra.py", line 115, in test_incremental_relay_only_delivers_new_events
+  File "/tmp/tmp.LqFPKreHnE/repo/tests/test_invariants_extra.py", line 115, in test_incremental_relay_only_delivers_new_events
     self.assertEqual(relay(store, sink), [2])
 AssertionError: Lists differ: [] != [2]
 
@@ -195,7 +204,7 @@ First extra element 0:
 FAIL: test_randomized_workload_keeps_ledger_parity (test_invariants_extra.TestExtraInvariants.test_randomized_workload_keeps_ledger_parity)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmzibNcHWZ/repo/tests/test_invariants_extra.py", line 62, in test_randomized_workload_keeps_ledger_parity
+  File "/tmp/tmp.LqFPKreHnE/repo/tests/test_invariants_extra.py", line 62, in test_randomized_workload_keeps_ledger_parity
     self.assertLessEqual(order["paid_amount"], order["total"])
 AssertionError: 2400 not less than or equal to 1200
 
@@ -203,7 +212,7 @@ AssertionError: 2400 not less than or equal to 1200
 FAIL: test_c1_zero_oversell_under_32_way_race (test_outputs.TestCheckoutSagaRecovery.test_c1_zero_oversell_under_32_way_race)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmzibNcHWZ/repo/tests/test_outputs.py", line 47, in test_c1_zero_oversell_under_32_way_race
+  File "/tmp/tmp.LqFPKreHnE/repo/tests/test_outputs.py", line 47, in test_c1_zero_oversell_under_32_way_race
     self.assertEqual(len(results), 10)
 AssertionError: 32 != 10
 
@@ -211,7 +220,7 @@ AssertionError: 32 != 10
 FAIL: test_c2_lock_order_is_sku_coupon_account (test_outputs.TestCheckoutSagaRecovery.test_c2_lock_order_is_sku_coupon_account)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmzibNcHWZ/repo/tests/test_outputs.py", line 57, in test_c2_lock_order_is_sku_coupon_account
+  File "/tmp/tmp.LqFPKreHnE/repo/tests/test_outputs.py", line 57, in test_c2_lock_order_is_sku_coupon_account
     self.assertEqual(ranks, sorted(ranks))
 AssertionError: Lists differ: [2, 1, 0, 0, 2] != [0, 0, 1, 2, 2]
 
@@ -226,7 +235,7 @@ First differing element 0:
 FAIL: test_c3_failed_checkout_is_atomic (test_outputs.TestCheckoutSagaRecovery.test_c3_failed_checkout_is_atomic)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmzibNcHWZ/repo/tests/test_outputs.py", line 72, in test_c3_failed_checkout_is_atomic
+  File "/tmp/tmp.LqFPKreHnE/repo/tests/test_outputs.py", line 72, in test_c3_failed_checkout_is_atomic
     self.assertIsNone(store.coupons["cpn-1"][1])
 AssertionError: 'o-poor' is not None
 
@@ -234,7 +243,7 @@ AssertionError: 'o-poor' is not None
 FAIL: test_c4_stuck_saga_compensated_exactly_and_idempotent (test_outputs.TestCheckoutSagaRecovery.test_c4_stuck_saga_compensated_exactly_and_idempotent)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmzibNcHWZ/repo/tests/test_outputs.py", line 106, in test_c4_stuck_saga_compensated_exactly_and_idempotent
+  File "/tmp/tmp.LqFPKreHnE/repo/tests/test_outputs.py", line 106, in test_c4_stuck_saga_compensated_exactly_and_idempotent
     self.assertEqual(store.skus["sku-flash"][0], 5)
 AssertionError: 3 != 5
 
@@ -242,7 +251,7 @@ AssertionError: 3 != 5
 FAIL: test_c5_webhook_replay_never_double_captures (test_outputs.TestCheckoutSagaRecovery.test_c5_webhook_replay_never_double_captures)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmzibNcHWZ/repo/tests/test_outputs.py", line 120, in test_c5_webhook_replay_never_double_captures
+  File "/tmp/tmp.LqFPKreHnE/repo/tests/test_outputs.py", line 120, in test_c5_webhook_replay_never_double_captures
     self.assertEqual(replay["status"], "duplicate")
 AssertionError: 'captured' != 'duplicate'
 - captured
@@ -253,7 +262,7 @@ AssertionError: 'captured' != 'duplicate'
 FAIL: test_c6_outbox_relay_recovers_stalled_in_sequence (test_outputs.TestCheckoutSagaRecovery.test_c6_outbox_relay_recovers_stalled_in_sequence)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmzibNcHWZ/repo/tests/test_outputs.py", line 136, in test_c6_outbox_relay_recovers_stalled_in_sequence
+  File "/tmp/tmp.LqFPKreHnE/repo/tests/test_outputs.py", line 136, in test_c6_outbox_relay_recovers_stalled_in_sequence
     self.assertEqual(delivered, [1, 2, 3, 4, 5])
 AssertionError: Lists differ: [1, 3, 5] != [1, 2, 3, 4, 5]
 
@@ -274,12 +283,12 @@ First extra element 3:
 FAIL: test_c8_ledger_parity_after_mixed_workload (test_outputs.TestCheckoutSagaRecovery.test_c8_ledger_parity_after_mixed_workload)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmzibNcHWZ/repo/tests/test_outputs.py", line 172, in test_c8_ledger_parity_after_mixed_workload
+  File "/tmp/tmp.LqFPKreHnE/repo/tests/test_outputs.py", line 172, in test_c8_ledger_parity_after_mixed_workload
     self.assertEqual(debited, spent - store.orders["o5"]["total"])
 AssertionError: 5800 != 4800
 
 ----------------------------------------------------------------------
-Ran 61 tests in 0.196s
+Ran 70 tests in 0.228s
 
-FAILED (failures=17, errors=1)
+FAILED (failures=17, errors=1, skipped=8)
 exit_code=1 expected=fail

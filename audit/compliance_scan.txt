@@ -1,6 +1,22 @@
-banned_dependency_hits=0
-dockerfile_pins: [('fastapi', '0.115.6'), ('uvicorn', '0.32.1'), ('pydantic', '2.10.3'), ('pg8000', '1.31.2'), ('pytest', '8.3.4')]
-compose_internal_network: True
-compose_network_mode_none: False
-spdx_deps: fastapi MIT, uvicorn BSD-3-Clause, pydantic MIT, pg8000 BSD-3-Clause, pytest MIT, python PSF-2.0, postgres PostgreSQL, redis BSD-3-Clause
+dockerfile_installs_lockfile=True
+lockfile_pins=[('pg8000', '1.31.2'), ('redis', '5.2.1'), ('scramp', '1.4.5'), ('asn1crypto', '1.5.1'), ('python-dateutil', '2.9.0.post0'), ('six', '1.16.0')]
+spdx_direct=[('pg8000', 'BSD-3-Clause'), ('redis', 'MIT')]
+spdx_transitive=[('scramp', 'BSD-3-Clause'), ('asn1crypto', 'MIT'), ('python-dateutil', 'Apache-2.0 OR BSD-3-Clause'), ('six', 'MIT')]
 copyleft_dependency_hits=0
+compose_internal_network=True
+compose_bridge_driver=True
+compose_network_mode_none=False
+compose_service_db=True
+compose_service_cache=True
+compose_service_api=True
+compose_service_solve=True
+compose_service_verify=True
+compose_postgres_image=True
+compose_redis_image=True
+sql_files=['db/init/001_init.sql']
+duplicate_code_or_sql_files=0
+src_files=27
+src_bytes=83298
+orphan_modules=0
+banned_punctuation_hits=0
+compliance_ok=True

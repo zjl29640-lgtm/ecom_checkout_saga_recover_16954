@@ -1,6 +1,8 @@
+diff --git a/environment/app/checkout_api.py b/environment/app/checkout_api.py
+index 8b28c15..4585dd0 100644
 --- a/environment/app/checkout_api.py
 +++ b/environment/app/checkout_api.py
-@@ -40,40 +40,39 @@
+@@ -40,41 +40,39 @@ class CheckoutService:
          if coupon_id:
              keys.append(("coupon", coupon_id))
          with acquire(s, keys):
@@ -38,6 +40,7 @@
 -            s.append_outbox("order_created",
 -                            {"order_id": order_id, "total": total})
 -            return dict(order)
+-
 +            with s.lock:
 +                if order_id in s.orders:
 +                    raise CheckoutError("duplicate_order")
@@ -71,21 +74,23 @@
 +                s.append_outbox("order_created",
 +                                {"order_id": order_id, "total": total})
 +                return dict(order)
-
-
- def create_app(store):
+ 
+ 
+ def create_app(store, host="127.0.0.1", port=0):
+diff --git a/environment/app/inventory_lock.py b/environment/app/inventory_lock.py
+index 87f5feb..65ceca0 100644
 --- a/environment/app/inventory_lock.py
 +++ b/environment/app/inventory_lock.py
-@@ -11,7 +11,7 @@
-
-
+@@ -11,7 +11,7 @@ RANK = {"sku": 0, "coupon": 1, "account": 2}
+ 
+ 
  def ordered_keys(keys):
 -    return list(keys)
 +    return sorted(keys, key=lambda k: (RANK[k[0]], str(k[1])))
-
-
+ 
+ 
  def lock_for(store, kind, ident):
-@@ -29,11 +29,14 @@
+@@ -29,11 +29,14 @@ def trace_kinds(store):
  @contextmanager
  def acquire(store, keys):
      ordered = ordered_keys(keys)
@@ -105,9 +110,11 @@
 -        registered.clear()
 +        for lock in reversed(held):
 +            lock.release()
+diff --git a/environment/app/outbox_relay.py b/environment/app/outbox_relay.py
+index 718ffd7..64f8376 100644
 --- a/environment/app/outbox_relay.py
 +++ b/environment/app/outbox_relay.py
-@@ -17,7 +17,7 @@
+@@ -17,7 +17,7 @@ def relay(store, sink):
              raise CheckoutError("chain_broken")
          delivered = []
          for event in sorted(store.outbox, key=lambda e: e["seq"]):
@@ -116,10 +123,12 @@
                  continue
              event["stalled"] = False
              event["relayed"] = True
+diff --git a/environment/app/payment_webhook.py b/environment/app/payment_webhook.py
+index 44b2c7e..80c7546 100644
 --- a/environment/app/payment_webhook.py
 +++ b/environment/app/payment_webhook.py
-@@ -14,15 +14,14 @@
-
+@@ -14,15 +14,14 @@ def capture_view(store, provider_tx_id):
+ 
  def handle_webhook(store, provider_tx_id, order_id, amount_cents):
      with store.lock:
 +        if provider_tx_id in store.payments:
@@ -137,9 +146,11 @@
          store.payments[provider_tx_id] = {
              "provider_tx_id": provider_tx_id, "order_id": order_id,
              "amount": amount_cents}
+diff --git a/environment/app/saga_orchestrator.py b/environment/app/saga_orchestrator.py
+index a6a7eba..b0b1426 100644
 --- a/environment/app/saga_orchestrator.py
 +++ b/environment/app/saga_orchestrator.py
-@@ -30,6 +30,16 @@
+@@ -30,6 +30,16 @@ def recover_stuck(store):
              with store.lock:
                  if saga["state"] != "pending":
                      continue

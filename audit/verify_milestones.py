@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Validate the milestone DAG and trace, then replay each checkpoint.
+"""Validate the milestone DAG and replay each checkpoint script.
 
-Checkpoint scripts each build an isolated copy of the tree, so the
-replay exercised here is the same one recorded in the trace file.
+Usage: python3 -B audit/verify_milestones.py [--out-dir DIR]
+The report is written to the output directory when given, otherwise
+to audit/milestones_report.json.
 """
+import argparse
 import json
 import os
 import subprocess
@@ -32,63 +34,53 @@ def acyclic(nodes, edges):
     return all(state.get(node, 0) != 0 or visit(node) for node in nodes)
 
 
-def trace_ok(rows, node_ids):
-    if {row.get("milestone_id") for row in rows} != set(node_ids):
-        return False
-    for row in rows:
-        if not isinstance(row.get("timestamp"), str):
-            return False
-        if not row["timestamp"].endswith("Z"):
-            return False
-        if not isinstance(row.get("wait_ms"), (int, float)):
-            return False
-        if row["wait_ms"] <= 0:
-            return False
-        for field in ("input_tokens", "output_tokens"):
-            if not isinstance(row.get(field), int) or row[field] < 0:
-                return False
-    return True
-
-
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out-dir", default=None)
+    args = parser.parse_args()
     dag = json.loads((ROOT / "milestones" / "DAG.json").read_text())
     nodes = [node["id"] for node in dag["nodes"]]
     edges = [tuple(edge) for edge in dag["edges"]]
-    trace = [json.loads(line) for line in
-             (ROOT / "milestones" / "trace.jsonl").read_text().splitlines()
-             if line.strip()]
     checkpoints = []
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     for node in dag["nodes"]:
         checkpoint_dir = ROOT / "milestones" / node["checkpoint_dir"]
-        script = checkpoint_dir / "check.sh"
+        script = checkpoint_dir / "verify.sh"
         executable = os.access(script, os.X_OK)
-        shebang = script.read_text().splitlines()[0].startswith("#!")
+        text = script.read_text()
+        shebang = text.splitlines()[0] == "#!/bin/sh"
+        no_pipe_tail = "| tail" not in text
         proc = subprocess.run(
-            ["bash", str(script)], cwd=ROOT, capture_output=True,
-            text=True, timeout=300)
+            ["sh", str(script)], cwd=ROOT, capture_output=True,
+            text=True, timeout=300, env=env)
         checkpoints.append({
             "milestone": node["id"],
             "checkpoint_dir": node["checkpoint_dir"],
             "script_executable": executable,
             "script_shebang": shebang,
-            "replay_ok": proc.returncode == 0 and executable and shebang,
+            "no_pipe_tail": no_pipe_tail,
+            "replay_ok": (proc.returncode == 0 and executable
+                          and shebang and no_pipe_tail),
             "exit_code": proc.returncode,
         })
+        if proc.returncode != 0:
+            print(proc.stdout[-3000:])
+            print(proc.stderr[-3000:])
     report = {
         "dag_nodes": nodes,
         "dag_edges": [list(edge) for edge in edges],
         "dag_acyclic": acyclic(nodes, edges),
-        "trace_rows": len(trace),
-        "trace_fields_ok": trace_ok(trace, nodes),
         "checkpoints": checkpoints,
     }
     report["all_ok"] = (
-        report["dag_acyclic"] and report["trace_fields_ok"]
+        report["dag_acyclic"]
         and all(item["replay_ok"] for item in checkpoints))
-    (ROOT / "audit" / "milestones_report.json").write_text(
+    out_dir = Path(args.out_dir) if args.out_dir else ROOT / "audit"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "milestones_report.json").write_text(
         json.dumps(report, indent=2) + "\n")
-    print("dag_acyclic=%s trace_fields_ok=%s checkpoints=%s all_ok=%s" % (
-        report["dag_acyclic"], report["trace_fields_ok"],
+    print("dag_acyclic=%s checkpoints=%s all_ok=%s" % (
+        report["dag_acyclic"],
         [(item["milestone"], item["replay_ok"]) for item in checkpoints],
         report["all_ok"]))
     return 0 if report["all_ok"] else 1

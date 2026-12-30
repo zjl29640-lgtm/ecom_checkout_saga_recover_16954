@@ -2,7 +2,7 @@
 
 The provider transaction identifier is recorded on the payments table
 alongside the order it settled, mirroring the unique constraint in
-environment/db/schema.sql.
+db/init/001_init.sql.
 """
 from .store import CheckoutError
 

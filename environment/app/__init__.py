@@ -6,6 +6,7 @@ outbox relay and the operator read models built over the store.
 
 __all__ = [
     "accounts",
+    "cache_adapter",
     "catalog",
     "checkout_api",
     "config",
@@ -13,7 +14,9 @@ __all__ = [
     "db_adapter",
     "events",
     "health",
+    "http_service",
     "inventory_lock",
+    "main",
     "metrics",
     "money",
     "orders",

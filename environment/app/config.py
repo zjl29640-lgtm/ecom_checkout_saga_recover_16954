@@ -13,6 +13,7 @@ class Settings:
     pg_port: int = 5432
     pg_database: str = "checkout"
     pg_user: str = "checkout"
+    pg_password: str = "checkout"
     redis_host: str = "cache"
     redis_port: int = 6379
     http_port: int = 8000
@@ -44,6 +45,7 @@ def load_settings(env=None):
         pg_port=_int_from(source, "PGPORT", 5432),
         pg_database=source.get("PGDATABASE", "checkout"),
         pg_user=source.get("PGUSER", "checkout"),
+        pg_password=source.get("PGPASSWORD", "checkout"),
         redis_host=source.get("REDIS_HOST", "cache"),
         redis_port=_int_from(source, "REDIS_PORT", 6379),
         http_port=_int_from(source, "HTTP_PORT", 8000),

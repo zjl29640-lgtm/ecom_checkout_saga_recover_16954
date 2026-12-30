@@ -41,3 +41,19 @@ def component_status(store):
 
 def overall_ok(store):
     return all(item["ok"] for item in component_status(store))
+
+
+def live_probe(store):
+    """Probe configured Postgres and Redis alongside the store."""
+    from . import cache_adapter, db_adapter
+
+    postgres = db_adapter.ping() if db_adapter.db_configured() else None
+    redis_ok = (cache_adapter.ping_cache()
+                if cache_adapter.cache_configured() else None)
+    return {
+        "ok": bool(store.verify_chain() and postgres is not False
+                   and redis_ok is not False),
+        "postgres": postgres,
+        "redis": redis_ok,
+        "chain_ok": store.verify_chain(),
+    }

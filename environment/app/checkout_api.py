@@ -1,9 +1,9 @@
-"""Checkout service and the optional HTTP surface.
+"""Checkout service and the HTTP surface factory.
 
 A checkout reserves stock, applies an optional coupon, debits the
 shopper wallet and records the order, its saga row and an outbox event.
-The FastAPI application is built lazily so the core service runs on the
-standard library alone.
+The HTTP server is built through the application entry point so the
+endpoints execute the live domain modules over real TCP.
 """
 from .inventory_lock import acquire
 from .money import compute_total
@@ -76,41 +76,14 @@ class CheckoutService:
             return dict(order)
 
 
-def create_app(store):
-    """Build the FastAPI application for the compose deployment."""
-    from fastapi import FastAPI
-    from pydantic import BaseModel
 
-    from . import health, reporting
+def create_app(store, host="127.0.0.1", port=0):
+    """Build the ThreadingHTTPServer for this store.
 
-    class CheckoutIn(BaseModel):
-        order_id: str
-        sku_id: str
-        qty: int
-        account_id: str
-        coupon_id: str | None = None
+    The entry point injects callbacks that resolve the current
+    domain modules at call time. The caller owns serve_forever and
+    server_close on the returned server object.
+    """
+    from . import main as entry_point
 
-    app = FastAPI(title="checkout-hub")
-    service = CheckoutService(store)
-
-    @app.post("/checkout")
-    def checkout(body: CheckoutIn):
-        try:
-            return service.checkout(body.order_id, body.sku_id, body.qty,
-                                    body.account_id, body.coupon_id)
-        except CheckoutError as exc:
-            return {"error": exc.code}
-
-    @app.get("/health")
-    def health_view():
-        return health.liveness(store)
-
-    @app.get("/ready")
-    def readiness_view():
-        return health.readiness(store)
-
-    @app.get("/report")
-    def report_view():
-        return reporting.sale_report(store)
-
-    return app
+    return entry_point.build_server(store, host=host, port=port)

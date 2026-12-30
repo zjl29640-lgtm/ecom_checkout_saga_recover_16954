@@ -1,6 +1,6 @@
 """Shared in-memory store for the checkout hub.
 
-Rows mirror the Postgres tables in environment/db/schema.sql. Sku rows
+Rows mirror the Postgres tables in db/init/001_init.sql. Sku rows
 are [available, initial, price_cents], account rows are
 [balance_cents, initial_cents] and coupon rows are
 [discount_cents, used_by_order_id]. Orders, sagas and payments are

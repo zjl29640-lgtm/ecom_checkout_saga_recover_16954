@@ -2,7 +2,9 @@
 """Semantic mutants of the reference solution. Each mutant is one small
 meaning-changing edit; it is detected when the verifier suite fails on it.
 Writes audit/mutation_report.json. Standard library only."""
+import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -93,28 +95,41 @@ def run_one(index, filename, old, new):
             return {"id": index, "file": filename, "edit": old,
                     "status": "not_applied"}
         target.write_text(text.replace(old, new, 1))
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+        env.pop("PGHOST", None)
+        env.pop("REQUIRE_LIVE_INFRA", None)
         proc = subprocess.run(
-            [sys.executable, "-m", "unittest", "discover", "-s", "tests"],
-            cwd=work, capture_output=True, text=True, timeout=120)
+            [sys.executable, "-B", "-m", "unittest", "discover",
+             "-s", "tests"],
+            cwd=work, capture_output=True, text=True, timeout=120,
+            env=env)
         return {"id": index, "file": filename, "edit": old,
                 "status": "detected" if proc.returncode != 0 else "survived",
                 "exit_code": proc.returncode}
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out-dir", default=None)
+    args = parser.parse_args()
     results = [run_one(i + 1, f, old, new)
                for i, (f, old, new) in enumerate(MUTANTS)]
     detected = sum(1 for r in results if r["status"] == "detected")
-    report = {"mutants_total": len(results), "detected": detected, "killed": detected,
-              "detection_rate": round(detected / len(results), 4), "results": results}
-    out = ROOT / "audit" / "mutation_report.json"
-    out.write_text(json.dumps(report, indent=2) + "\n")
+    report = {"mutants_total": len(results), "detected": detected,
+              "killed": detected,
+              "detection_rate": round(detected / len(results), 4),
+              "kill_rate": round(detected / len(results), 4),
+              "results": results}
+    out_dir = Path(args.out_dir) if args.out_dir else ROOT / "audit"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "mutation_report.json").write_text(
+        json.dumps(report, indent=2) + "\n")
     print("mutants=%d detected=%d detection_rate=%.4f"
           % (len(results), detected, report["detection_rate"]))
     for r in results:
         if r["status"] != "detected":
             print("SURVIVED", r["id"], r["file"], r["edit"])
-    return 0 if report["detection_rate"] >= 0.90 else 1
+    return 0 if report["detection_rate"] >= 0.95 else 1
 
 
 if __name__ == "__main__":

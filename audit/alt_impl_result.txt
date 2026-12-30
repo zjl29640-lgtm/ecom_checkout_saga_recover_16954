@@ -5,9 +5,10 @@ patching file environment/app/payment_webhook.py
 patching file environment/app/saga_orchestrator.py
 patching file environment/app/transaction_engine.py
 alternative solution applied
-test_dockerfile_pins_match_imports (test_anti_cheat.TestAntiCheat.test_dockerfile_pins_match_imports) ... ok
-test_no_hardcoded_verifier_fixture_ids_in_solutions (test_anti_cheat.TestAntiCheat.test_no_hardcoded_verifier_fixture_ids_in_solutions) ... ok
-test_no_network_or_test_peeking_in_app_code (test_anti_cheat.TestAntiCheat.test_no_network_or_test_peeking_in_app_code) ... ok
+test_app_code_does_not_read_verifier_material (test_anti_cheat.TestAntiCheat.test_app_code_does_not_read_verifier_material) ... ok
+test_app_imports_stay_inside_allowlist (test_anti_cheat.TestAntiCheat.test_app_imports_stay_inside_allowlist) ... ok
+test_dockerfile_and_lockfile_alignment (test_anti_cheat.TestAntiCheat.test_dockerfile_and_lockfile_alignment) ... ok
+test_no_hardcoded_verifier_fixture_ids_in_patches (test_anti_cheat.TestAntiCheat.test_no_hardcoded_verifier_fixture_ids_in_patches) ... ok
 test_solve_script_applies_patches_without_network (test_anti_cheat.TestAntiCheat.test_solve_script_applies_patches_without_network) ... ok
 test_allocate_discount_sums_exactly (test_domain_modules.TestMoney.test_allocate_discount_sums_exactly) ... ok
 test_clamp_and_weighted_average_and_basket (test_domain_modules.TestMoney.test_clamp_and_weighted_average_and_basket) ... ok
@@ -55,6 +56,14 @@ test_exact_stock_boundary_and_coupon_equals_price (test_invariants_extra.TestExt
 test_incremental_relay_only_delivers_new_events (test_invariants_extra.TestExtraInvariants.test_incremental_relay_only_delivers_new_events) ... ok
 test_randomized_workload_keeps_ledger_parity (test_invariants_extra.TestExtraInvariants.test_randomized_workload_keeps_ledger_parity) ... ok
 test_schema_mirrors_store_constraints (test_invariants_extra.TestExtraInvariants.test_schema_mirrors_store_constraints) ... ok
+test_a_health_schema_and_cache_command_growth (test_live_integration.TestLiveIntegration.test_a_health_schema_and_cache_command_growth) ... skipped 'live infrastructure not configured'
+test_b_checkout_persists_to_postgres_and_redis (test_live_integration.TestLiveIntegration.test_b_checkout_persists_to_postgres_and_redis) ... skipped 'live infrastructure not configured'
+test_c_failed_checkout_is_atomic_over_http (test_live_integration.TestLiveIntegration.test_c_failed_checkout_is_atomic_over_http) ... skipped 'live infrastructure not configured'
+test_d_webhook_replay_captures_once_over_http (test_live_integration.TestLiveIntegration.test_d_webhook_replay_captures_once_over_http) ... skipped 'live infrastructure not configured'
+test_e_saga_compensation_restores_over_http (test_live_integration.TestLiveIntegration.test_e_saga_compensation_restores_over_http) ... skipped 'live infrastructure not configured'
+test_f_relay_delivers_stalled_events_over_http (test_live_integration.TestLiveIntegration.test_f_relay_delivers_stalled_events_over_http) ... skipped 'live infrastructure not configured'
+test_g_lock_trace_order_over_http (test_live_integration.TestLiveIntegration.test_g_lock_trace_order_over_http) ... skipped 'live infrastructure not configured'
+test_h_concurrent_http_checkout_never_oversells (test_live_integration.TestLiveIntegration.test_h_concurrent_http_checkout_never_oversells) ... skipped 'live infrastructure not configured'
 test_c1_zero_oversell_under_32_way_race (test_outputs.TestCheckoutSagaRecovery.test_c1_zero_oversell_under_32_way_race) ... ok
 test_c2_lock_order_is_sku_coupon_account (test_outputs.TestCheckoutSagaRecovery.test_c2_lock_order_is_sku_coupon_account) ... ok
 test_c3_failed_checkout_is_atomic (test_outputs.TestCheckoutSagaRecovery.test_c3_failed_checkout_is_atomic) ... ok
@@ -68,7 +77,7 @@ test_c7_seed_parity_816954 (test_outputs.TestCheckoutSagaRecovery.test_c7_seed_p
 test_c8_ledger_parity_after_mixed_workload (test_outputs.TestCheckoutSagaRecovery.test_c8_ledger_parity_after_mixed_workload) ... ok
 
 ----------------------------------------------------------------------
-Ran 61 tests in 0.240s
+Ran 70 tests in 0.251s
 
-OK
+OK (skipped=8)
 exit_code=0 expected=pass

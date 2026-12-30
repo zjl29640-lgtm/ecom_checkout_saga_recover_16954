@@ -1,4 +1,0 @@
-{"timestamp": "2026-12-30T12:36:21Z", "wait_ms": 995, "input_tokens": 759, "output_tokens": 279, "milestone_id": "M1", "exit_code": 0}
-{"timestamp": "2026-12-30T12:36:22Z", "wait_ms": 675, "input_tokens": 641, "output_tokens": 679, "milestone_id": "M2", "exit_code": 0}
-{"timestamp": "2026-12-30T12:36:23Z", "wait_ms": 713, "input_tokens": 643, "output_tokens": 676, "milestone_id": "M3", "exit_code": 0}
-{"timestamp": "2026-12-30T12:36:23Z", "wait_ms": 808, "input_tokens": 694, "output_tokens": 776, "milestone_id": "M4", "exit_code": 0}

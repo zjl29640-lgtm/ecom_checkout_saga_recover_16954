@@ -3,6 +3,7 @@
   "detected": 39,
   "killed": 39,
   "detection_rate": 1.0,
+  "kill_rate": 1.0,
   "results": [
     {
       "id": 1,

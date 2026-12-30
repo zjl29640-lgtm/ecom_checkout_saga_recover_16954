@@ -1,4 +1,5 @@
 name: ecom_checkout_saga_recover_16954
+version: v3.0.0
 category: B4 fault diagnosis and recovery
 domain: e-commerce transactions
 difficulty: expert

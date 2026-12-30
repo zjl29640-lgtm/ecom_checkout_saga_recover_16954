@@ -1,6 +1,6 @@
 {
   "milestone": "M3",
   "checkpoint_dir": "checkpoints/m3",
-  "script": "check.sh",
+  "script": "verify.sh",
   "focus": "payment callback clause C5"
 }

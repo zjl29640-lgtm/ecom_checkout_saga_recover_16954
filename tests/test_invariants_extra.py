@@ -125,7 +125,7 @@ class TestExtraInvariants(unittest.TestCase):
             svc.checkout("o2", "sku-flash", 1, "acct-01")
 
     def test_schema_mirrors_store_constraints(self):
-        schema = (ROOT / "environment" / "db" / "schema.sql").read_text()
+        schema = (ROOT / "db" / "init" / "001_init.sql").read_text()
         for token in ["provider_tx_id TEXT PRIMARY KEY",
                       "available_qty INTEGER NOT NULL CHECK (available_qty >= 0)",
                       "used_by_order_id TEXT UNIQUE",
@@ -137,12 +137,21 @@ class TestExtraInvariants(unittest.TestCase):
         compose = (ROOT / "docker-compose.yml").read_text()
         dockerfile = (ROOT / "Dockerfile").read_text()
         self.assertIn("internal: true", compose)
+        self.assertIn("driver: bridge", compose)
         self.assertNotIn("network_mode", compose)
-        self.assertIn("postgres:16-alpine", compose)
+        self.assertIn("postgres:16.4-alpine", compose)
+        self.assertIn("redis:7.2-alpine", compose)
+        self.assertIn("pg_isready", compose)
+        self.assertIn("redis-cli", compose)
+        self.assertIn("REQUIRE_LIVE_INFRA", compose)
+        self.assertIn("API_BASE_URL: http://api:8080", compose)
+        for service in ["db:", "cache:", "api:", "solve:", "verify:"]:
+            self.assertIn(service, compose)
         self.assertIn("python:3.12-slim", dockerfile)
-        for pin in ["fastapi==0.115.6", "uvicorn==0.32.1",
-                    "pydantic==2.10.3", "pg8000==1.31.2", "pytest==8.3.4"]:
-            self.assertIn(pin, dockerfile)
+        self.assertIn("requirements.lock", dockerfile)
+        lockfile = (ROOT / "requirements.lock").read_text()
+        for pin in ["pg8000==1.31.2", "redis==5.2.1"]:
+            self.assertIn(pin, lockfile)
 
 
 if __name__ == "__main__":
