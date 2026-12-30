@@ -1,5 +1,4 @@
-{"ts": "2026-12-29T03:20:00Z", "milestone": "M1", "event": "baseline seeded seed=816954", "wait_ms": 120, "tokens": 4200}
-{"ts": "2026-12-29T03:35:00Z", "milestone": "M2", "event": "ordered locks and atomic checkout", "wait_ms": 300, "tokens": 6100}
-{"ts": "2026-12-29T03:50:00Z", "milestone": "M3", "event": "webhook dedup", "wait_ms": 180, "tokens": 3800}
-{"ts": "2026-12-29T04:05:00Z", "milestone": "M4", "event": "saga compensation and outbox relay", "wait_ms": 240, "tokens": 5400}
-{"ts": "2026-12-29T04:20:00Z", "milestone": "M4", "event": "mutation suite and audit", "wait_ms": 900, "tokens": 7200}
+{"timestamp": "2026-12-30T12:36:21Z", "wait_ms": 995, "input_tokens": 759, "output_tokens": 279, "milestone_id": "M1", "exit_code": 0}
+{"timestamp": "2026-12-30T12:36:22Z", "wait_ms": 675, "input_tokens": 641, "output_tokens": 679, "milestone_id": "M2", "exit_code": 0}
+{"timestamp": "2026-12-30T12:36:23Z", "wait_ms": 713, "input_tokens": 643, "output_tokens": 676, "milestone_id": "M3", "exit_code": 0}
+{"timestamp": "2026-12-30T12:36:23Z", "wait_ms": 808, "input_tokens": 694, "output_tokens": 776, "milestone_id": "M4", "exit_code": 0}

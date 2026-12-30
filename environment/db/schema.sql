@@ -1,19 +1,18 @@
--- Postgres 16 mirror of the store tables. The unique constraint on
--- provider_tx_id is the database-level half of webhook idempotency, and
--- SELECT ... FOR UPDATE in sku_id, coupon_id, account_id order is the
--- database-level half of the ordered-lock rule.
+-- Postgres 16 schema for the checkout hub store tables.
 CREATE TABLE skus (
     sku_id TEXT PRIMARY KEY,
     available_qty INTEGER NOT NULL CHECK (available_qty >= 0),
-    price_cents INTEGER NOT NULL
+    initial_qty INTEGER NOT NULL DEFAULT 0 CHECK (initial_qty >= 0),
+    price_cents INTEGER NOT NULL CHECK (price_cents >= 0)
 );
 CREATE TABLE accounts (
     account_id TEXT PRIMARY KEY,
-    balance_cents INTEGER NOT NULL CHECK (balance_cents >= 0)
+    balance_cents INTEGER NOT NULL CHECK (balance_cents >= 0),
+    initial_balance_cents INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE coupons (
     coupon_id TEXT PRIMARY KEY,
-    discount_cents INTEGER NOT NULL,
+    discount_cents INTEGER NOT NULL CHECK (discount_cents >= 0),
     used_by_order_id TEXT UNIQUE
 );
 CREATE TABLE orders (

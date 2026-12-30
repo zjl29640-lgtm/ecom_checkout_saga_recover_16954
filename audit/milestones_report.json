@@ -24,44 +24,40 @@
     ]
   ],
   "dag_acyclic": true,
-  "trace_rows": 5,
-  "trace_has_wait_and_tokens": true,
+  "trace_rows": 4,
+  "trace_fields_ok": true,
   "checkpoints": [
     {
       "milestone": "M1",
+      "checkpoint_dir": "checkpoints/m1",
+      "script_executable": true,
+      "script_shebang": true,
       "replay_ok": true,
-      "exit_code": 1,
-      "tests": [
-        "NOP_FAILS"
-      ]
+      "exit_code": 0
     },
     {
       "milestone": "M2",
+      "checkpoint_dir": "checkpoints/m2",
+      "script_executable": true,
+      "script_shebang": true,
       "replay_ok": true,
-      "exit_code": 0,
-      "tests": [
-        "test_c1_zero_oversell_under_32_way_race",
-        "test_c2_lock_order_is_sku_coupon_account",
-        "test_c3_failed_checkout_is_atomic",
-        "test_c3b_coupon_single_use_and_discount_math",
-        "test_c3c_bad_qty_and_duplicate_order_rejected"
-      ]
+      "exit_code": 0
     },
     {
       "milestone": "M3",
+      "checkpoint_dir": "checkpoints/m3",
+      "script_executable": true,
+      "script_shebang": true,
       "replay_ok": true,
-      "exit_code": 0,
-      "tests": [
-        "test_c5_webhook_replay_never_double_captures"
-      ]
+      "exit_code": 0
     },
     {
       "milestone": "M4",
+      "checkpoint_dir": "checkpoints/m4",
+      "script_executable": true,
+      "script_shebang": true,
       "replay_ok": true,
-      "exit_code": 0,
-      "tests": [
-        "ALL"
-      ]
+      "exit_code": 0
     }
   ],
   "all_ok": true

@@ -21,20 +21,21 @@ MUTANTS = [
     ("checkout_api.py", "if acct[0] < total:", "if acct[0] < 0:"),
     ("checkout_api.py", "if qty <= 0:", "if qty < 0:"),
     ("checkout_api.py", "if order_id in s.orders:", "if False:"),
-    ("checkout_api.py", "if coupon is None or coupon[1] is not None:",
-     "if coupon is None:"),
+    ("checkout_api.py",
+     "                    if coupon is None or coupon[1] is not None:",
+     "                    if coupon is None:"),
     ("checkout_api.py", '"state": "completed"', '"state": "pending"'),
     ("inventory_lock.py", 'RANK = {"sku": 0, "coupon": 1, "account": 2}',
      'RANK = {"sku": 2, "coupon": 1, "account": 0}'),
     ("inventory_lock.py", "return sorted(keys, key=",
      "return sorted(keys, reverse=True, key="),
     ("inventory_lock.py", "str(k[1])", "''"),
-    ("saga_orchestrator.py", 'store.skus[order["sku_id"]][0] += order["qty"]',
-     'store.skus[order["sku_id"]][0] += order["qty"] - 1'),
+    ("saga_orchestrator.py", 'sku_row[0] += order["qty"]',
+     'sku_row[0] += order["qty"] - 1'),
     ("saga_orchestrator.py",
-     'store.accounts[order["account_id"]][0] += order["total"]',
-     'store.accounts[order["account_id"]][0] += order["total"] - 1'),
-    ("saga_orchestrator.py", 'store.coupons[order["coupon_id"]][1] = None',
+     'account_row[0] += order["total"]',
+     'account_row[0] += order["total"] - 1'),
+    ("saga_orchestrator.py", 'coupon_row[1] = None',
      "pass"),
     ("saga_orchestrator.py", "recovered += 1\n    return recovered",
      "recovered += 0\n    return recovered"),
@@ -61,6 +62,20 @@ MUTANTS = [
     ("store.py", "self.seq += 1", "self.seq += 2"),
     ("store.py", 'prev = self.outbox[-1]["hash"] if self.outbox else "0" * 64',
      'prev = "0" * 64'),
+    ("money.py", "return net if net > 0 else 0",
+     "return net if net > 0 else -1"),
+    ("money.py", "reduction = (amount_cents * percent + 50) // 100",
+     "reduction = (amount_cents * percent) // 1000"),
+    ("validation.py", "if value < 1 or value > MAX_QTY_PER_ORDER:",
+     "if value < 0 or value > MAX_QTY_PER_ORDER:"),
+    ("catalog.py", "if available <= 0:", "if available < 0:"),
+    ("orders.py", "return target in TRANSITIONS.get(current, ())",
+     "return target not in TRANSITIONS.get(current, ())"),
+    ("pagination.py", "ordered = [item for item in ordered if key(item) > after]",
+     "ordered = [item for item in ordered if key(item) >= after]"),
+    ("rate_limit.py", "if self.tokens >= cost:", "if self.tokens > cost:"),
+    ("reconciliation.py", '"ok": debited == expected',
+     '"ok": debited != expected'),
 ]
 
 
@@ -69,8 +84,9 @@ def run_one(index, filename, old, new):
         work = Path(tmp) / "repo"
         shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns(
             ".git", "__pycache__", "audit"))
-        for src in (work / "solution" / "reference" / "app").glob("*.py"):
-            shutil.copy(src, work / "environment" / "app" / src.name)
+        subprocess.run(["bash", "solution/solve.sh"], cwd=work,
+                       capture_output=True, text=True, timeout=60,
+                       check=True)
         target = work / "environment" / "app" / filename
         text = target.read_text()
         if old not in text:
@@ -89,7 +105,7 @@ def main():
     results = [run_one(i + 1, f, old, new)
                for i, (f, old, new) in enumerate(MUTANTS)]
     detected = sum(1 for r in results if r["status"] == "detected")
-    report = {"mutants_total": len(results), "detected": detected,
+    report = {"mutants_total": len(results), "detected": detected, "killed": detected,
               "detection_rate": round(detected / len(results), 4), "results": results}
     out = ROOT / "audit" / "mutation_report.json"
     out.write_text(json.dumps(report, indent=2) + "\n")
@@ -98,7 +114,7 @@ def main():
     for r in results:
         if r["status"] != "detected":
             print("SURVIVED", r["id"], r["file"], r["edit"])
-    return 0 if report["detection_rate"] >= 0.85 else 1
+    return 0 if report["detection_rate"] >= 0.90 else 1
 
 
 if __name__ == "__main__":

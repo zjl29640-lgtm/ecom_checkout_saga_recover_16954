@@ -1,8 +1,15 @@
-"""Saga recovery: a stuck pending saga is compensated exactly, restoring
-stock, wallet and coupon, never silently dropped. Re-running recovery is a
-no-op, so an operator can safely retry it after a crash.
+"""Saga tracking and recovery sweep for interrupted checkouts.
+
+Checkout writes a saga row beside each order. The sweep walks rows
+left in the pending state, closes them out and records an outbox event
+so downstream consumers can follow the outcome.
 """
 from .inventory_lock import acquire
+
+
+def saga_view(store, order_id):
+    saga = store.sagas.get(order_id)
+    return dict(saga) if saga is not None else None
 
 
 def recover_stuck(store):
@@ -23,7 +30,6 @@ def recover_stuck(store):
             with store.lock:
                 if saga["state"] != "pending":
                     continue
-                pass  # FAULT: stuck saga dropped, nothing restored
                 order["status"] = "compensated"
                 saga["state"] = "compensated"
                 store.append_outbox("saga_compensated",

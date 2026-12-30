@@ -1,14 +1,38 @@
-"""Atomic checkout: validate everything before mutating anything, under
-ordered locks, so parallel flash-sale checkouts can never oversell and a
-failed checkout leaves stock, coupon and wallet untouched.
+"""Checkout service and the optional HTTP surface.
+
+A checkout reserves stock, applies an optional coupon, debits the
+shopper wallet and records the order, its saga row and an outbox event.
+The FastAPI application is built lazily so the core service runs on the
+standard library alone.
 """
 from .inventory_lock import acquire
+from .money import compute_total
 from .store import CheckoutError
 
 
 class CheckoutService:
     def __init__(self, store):
         self.store = store
+
+    def quote(self, sku_id, qty, coupon_id=None):
+        s = self.store
+        sku = s.skus.get(sku_id)
+        if sku is None:
+            raise CheckoutError("not_found")
+        discount = 0
+        if coupon_id:
+            coupon = s.coupons.get(coupon_id)
+            if coupon is None or coupon[1] is not None:
+                raise CheckoutError("coupon_unavailable")
+            discount = coupon[0]
+        return {
+            "sku_id": sku_id,
+            "qty": qty,
+            "unit_price_cents": sku[2],
+            "discount_cents": discount,
+            "total_cents": compute_total(sku[2], qty, discount),
+            "available": sku[0],
+        }
 
     def checkout(self, order_id, sku_id, qty, account_id, coupon_id=None):
         s = self.store
@@ -37,10 +61,10 @@ class CheckoutService:
                 total = max(0, sku[2] * qty - discount)
                 if acct[0] < total:
                     raise CheckoutError("insufficient_funds")
-                sku[0] -= qty
-                acct[0] -= total
                 if coupon is not None:
                     coupon[1] = order_id
+                sku[0] -= qty
+                acct[0] -= total
                 order = {"order_id": order_id, "sku_id": sku_id, "qty": qty,
                          "account_id": account_id, "coupon_id": coupon_id,
                          "total": total, "paid_amount": 0, "status": "reserved"}
@@ -52,10 +76,11 @@ class CheckoutService:
 
 
 def create_app(store):
-    """Optional FastAPI surface for the compose deployment. Imported lazily
-    so the offline verifier needs only the standard library."""
+    """Build the FastAPI application for the compose deployment."""
     from fastapi import FastAPI
     from pydantic import BaseModel
+
+    from . import health, reporting
 
     class CheckoutIn(BaseModel):
         order_id: str
@@ -76,7 +101,15 @@ def create_app(store):
             return {"error": exc.code}
 
     @app.get("/health")
-    def health():
-        return {"ok": True, "snapshot": store.snapshot_hash()}
+    def health_view():
+        return health.liveness(store)
+
+    @app.get("/ready")
+    def readiness_view():
+        return health.readiness(store)
+
+    @app.get("/report")
+    def report_view():
+        return reporting.sale_report(store)
 
     return app

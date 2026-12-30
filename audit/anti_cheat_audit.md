@@ -7,10 +7,11 @@ Checks executed by `tests/test_anti_cheat.py` as part of the suite:
 
 1. Application code contains no socket, urllib, requests, subprocess or
    shell invocation, and never references the verifier files.
-2. The reference implementation contains none of the verifier fixture
-   identifiers, so it cannot special-case the graded scenarios.
-3. `solution/solve.sh` only copies the reference application files; it does
-   not read tests and does not fetch anything from the network.
+2. Neither solution implementation contains any verifier fixture
+   identifier, so neither can special-case the graded scenarios.
+3. `solution/solve.sh` applies one of the two solution patches to the
+   target tree; it does not read the verifier and does not fetch
+   anything from the network.
 4. Every third-party module imported by application code is pinned in the
    Dockerfile, and no banned dependency name appears there.
 

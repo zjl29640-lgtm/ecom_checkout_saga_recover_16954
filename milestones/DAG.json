@@ -2,23 +2,31 @@
   "nodes": [
     {
       "id": "M1",
-      "title": "Faulty baseline and seed parity",
-      "hours": "0-10"
+      "title": "Seed parity and starting behaviour gradient",
+      "hours": "0-10",
+      "checkpoint": "checkpoints/m1",
+      "checkpoint_dir": "checkpoints/m1"
     },
     {
       "id": "M2",
       "title": "Ordered locks and atomic checkout",
-      "hours": "10-16"
+      "hours": "10-16",
+      "checkpoint": "checkpoints/m2",
+      "checkpoint_dir": "checkpoints/m2"
     },
     {
       "id": "M3",
       "title": "Idempotent payment callbacks",
-      "hours": "16-20"
+      "hours": "16-20",
+      "checkpoint": "checkpoints/m3",
+      "checkpoint_dir": "checkpoints/m3"
     },
     {
       "id": "M4",
       "title": "Saga compensation and outbox recovery",
-      "hours": "20-24"
+      "hours": "20-24",
+      "checkpoint": "checkpoints/m4",
+      "checkpoint_dir": "checkpoints/m4"
     }
   ],
   "edges": [

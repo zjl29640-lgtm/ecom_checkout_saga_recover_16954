@@ -2,11 +2,24 @@ services:
   app:
     build: .
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
     environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: checkout
+      PGUSER: checkout
+      PGPASSWORD: checkout
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
       DATABASE_URL: postgresql://checkout:checkout@db:5432/checkout
+    expose:
+      - "8000"
     networks:
       - offline_net
+    restart: unless-stopped
   db:
     image: postgres:16-alpine
     environment:
@@ -14,9 +27,36 @@ services:
       POSTGRES_PASSWORD: checkout
       POSTGRES_DB: checkout
     volumes:
-      - ./environment/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+      - db_data:/var/lib/postgresql/data
+      - ./environment/db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./environment/db/indexes.sql:/docker-entrypoint-initdb.d/02_indexes.sql:ro
+      - ./environment/db/seed.sql:/docker-entrypoint-initdb.d/03_seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U checkout -d checkout"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
     networks:
       - offline_net
+    restart: unless-stopped
+  cache:
+    image: redis:7.2-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - cache_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 3s
+    networks:
+      - offline_net
+    restart: unless-stopped
+volumes:
+  db_data:
+  cache_data:
 networks:
   offline_net:
     internal: true

@@ -1,6 +1,11 @@
-"""Shared in-memory store. Postgres schema in environment/db/schema.sql mirrors
-these tables; the deterministic harness exercises this store directly so the
-verifier runs offline in seconds while compose provides the 2-container shape.
+"""Shared in-memory store for the checkout hub.
+
+Rows mirror the Postgres tables in environment/db/schema.sql. Sku rows
+are [available, initial, price_cents], account rows are
+[balance_cents, initial_cents] and coupon rows are
+[discount_cents, used_by_order_id]. Orders, sagas and payments are
+dictionaries keyed by their identifiers, and the outbox is an ordered
+list of hash chained event dictionaries.
 """
 import hashlib
 import json
@@ -8,6 +13,8 @@ import threading
 
 
 class CheckoutError(Exception):
+    """Business rejection carrying a stable machine readable code."""
+
     def __init__(self, code):
         super().__init__(code)
         self.code = code
@@ -16,13 +23,13 @@ class CheckoutError(Exception):
 class Store:
     def __init__(self):
         self.lock = threading.RLock()
-        self.skus = {}       # sku_id -> [available, initial, price_cents]
-        self.accounts = {}   # account_id -> [balance_cents, initial_cents]
-        self.coupons = {}    # coupon_id -> [discount_cents, used_by_order_id]
-        self.orders = {}     # order_id -> dict
-        self.sagas = {}      # order_id -> dict(state=...)
-        self.payments = {}   # provider_tx_id -> dict (unique constraint mirror)
-        self.outbox = []     # list of event dicts, seq order, hash chained
+        self.skus = {}
+        self.accounts = {}
+        self.coupons = {}
+        self.orders = {}
+        self.sagas = {}
+        self.payments = {}
+        self.outbox = []
         self.lock_trace = []
         self.resource_locks = {}
         self.race_hook = None
@@ -76,3 +83,28 @@ class Store:
         }
         blob = json.dumps(canon, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(blob.encode()).hexdigest()
+
+    def counts(self):
+        return {
+            "skus": len(self.skus),
+            "accounts": len(self.accounts),
+            "coupons": len(self.coupons),
+            "orders": len(self.orders),
+            "sagas": len(self.sagas),
+            "payments": len(self.payments),
+            "outbox": len(self.outbox),
+        }
+
+    def get_order(self, order_id):
+        order = self.orders.get(order_id)
+        return dict(order) if order is not None else None
+
+    def pending_sagas(self):
+        return sorted(order_id for order_id, saga in self.sagas.items()
+                      if saga["state"] == "pending")
+
+    def unrelayed_events(self):
+        return [event for event in self.outbox if not event["relayed"]]
+
+    def clear_lock_trace(self):
+        del self.lock_trace[:]

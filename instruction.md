@@ -1,9 +1,15 @@
 # Diagnose and recover the flash-sale checkout hub
 
-You inherit a flash-sale e-commerce checkout hub in `environment/app/`
-(`checkout_api.py`, `inventory_lock.py`, `saga_orchestrator.py`,
-`payment_webhook.py`, `outbox_relay.py`, `store.py`, plus the
-lazily-importing `db_adapter.py` for the compose deployment). It was hit by four
+You inherit a flash-sale e-commerce checkout hub in `environment/app/`.
+The transaction path runs through `checkout_api.py`,
+`inventory_lock.py`, `saga_orchestrator.py`, `payment_webhook.py`,
+`outbox_relay.py` and `store.py`, with the lazily-importing
+`db_adapter.py` for the compose deployment. Operator read models and
+shared helpers sit beside them: `money.py`, `validation.py`,
+`catalog.py`, `accounts.py`, `coupons.py`, `orders.py`, `events.py`,
+`reporting.py`, `reconciliation.py`, `search.py`, `pagination.py`,
+`rate_limit.py`, `metrics.py`, `config.py`, `serialization.py` and
+`health.py`. It was hit by four
 coupled faults during a sale event: oversell races, saga deadlocks and stuck
 pending sagas, duplicate payment callbacks double-capturing funds, and a
 stalled outbox relay. Fix the application code in place so every clause
@@ -82,9 +88,11 @@ lazily imported so the core runs on the standard library alone.
 
 From the repository root:
 
-    python3 -m unittest discover -s tests -v
+    bash tests/test.sh
     python3 environment/fixtures/seed_data.py
 
-Both must exit 0. The compose file describes the two-container deployment
-(app plus Postgres 16 on an internal network); the deterministic verifier
-above is the acceptance gate and needs no network and no database.
+Both must exit 0. The compose file describes the deployment shape: the
+app service with Postgres 16 and Redis 7.2 on an internal network, with
+healthchecks and SQL initialisation under `environment/db/`. The
+deterministic verifier above is the acceptance gate and needs no network
+and no database.

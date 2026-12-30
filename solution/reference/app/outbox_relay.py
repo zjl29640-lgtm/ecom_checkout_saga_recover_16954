@@ -1,8 +1,14 @@
-"""Lossless outbox relay. Stalled events are recovered, not skipped: the
-relay walks the hash chain in sequence order, verifies it, and delivers
-every unrelayed event exactly once. A second relay delivers nothing.
+"""Outbox relay delivering recorded events to a downstream sink.
+
+Events are walked in sequence order after the hash chain is checked.
+Delivered sequence numbers are appended to the sink list supplied by
+the caller and also returned for this call.
 """
 from .store import CheckoutError
+
+
+def pending_count(store):
+    return sum(1 for event in store.outbox if not event["relayed"])
 
 
 def relay(store, sink):

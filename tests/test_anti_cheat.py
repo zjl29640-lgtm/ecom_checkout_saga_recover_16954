@@ -4,7 +4,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-APP_DIRS = [ROOT / "environment" / "app", ROOT / "solution" / "reference" / "app"]
+APP_DIRS = [ROOT / "environment" / "app",
+            ROOT / "solution" / "reference" / "app",
+            ROOT / "solution" / "alt_impl" / "app"]
 
 
 class TestAntiCheat(unittest.TestCase):
@@ -17,13 +19,16 @@ class TestAntiCheat(unittest.TestCase):
                 for token in banned:
                     self.assertNotIn(token, text, "%s in %s" % (token, path))
 
-    def test_no_hardcoded_verifier_fixture_ids_in_reference(self):
-        for path in (ROOT / "solution" / "reference" / "app").glob("*.py"):
-            text = path.read_text()
-            for token in ["sku-flash", "acct-00", "cpn-1", "tx-1", "hist-"]:
-                self.assertNotIn(token, text, "%s in %s" % (token, path))
+    def test_no_hardcoded_verifier_fixture_ids_in_solutions(self):
+        for app_dir in APP_DIRS[1:]:
+            for path in app_dir.glob("*.py"):
+                text = path.read_text()
+                for token in ["sku-flash", "acct-00", "cpn-1", "tx-1",
+                              "hist-"]:
+                    self.assertNotIn(token, text,
+                                     "%s in %s" % (token, path))
 
-    def test_solve_script_only_copies_reference_app(self):
+    def test_solve_script_applies_patches_without_network(self):
         text = (ROOT / "solution" / "solve.sh").read_text()
         self.assertNotIn("tests/", text)
         self.assertNotIn("curl", text)

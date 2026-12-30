@@ -28,7 +28,7 @@ run_case() {
 
 run_case nop "true" fail audit/nop_result.txt
 run_case oracle "bash solution/solve.sh" pass audit/oracle_result.txt
-run_case alt_impl "cp solution/alt_impl/app/*.py environment/app/" pass audit/alt_impl_result.txt
+run_case alt_impl "ALT=1 bash solution/solve.sh" pass audit/alt_impl_result.txt
 
 # Negative controls: three named shortcuts applied on top of the reference.
 python3 - <<'PY' > audit/negative_controls.txt 2>&1
@@ -37,7 +37,7 @@ from pathlib import Path
 ROOT = Path.cwd()
 CONTROLS = [
     ("drop-stuck-sagas", "saga_orchestrator.py",
-     'store.skus[order["sku_id"]][0] += order["qty"]', "pass"),
+     'sku_row[0] += order["qty"]', "pass"),
     ("skip-webhook-dedup", "payment_webhook.py",
      "if provider_tx_id in store.payments:", "if False:"),
     ("skip-stalled-outbox", "outbox_relay.py",
@@ -48,15 +48,16 @@ for name, fname, old, new in CONTROLS:
         work = Path(tmp) / "repo"
         shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns(
             ".git", "__pycache__", "audit"))
-        for src in (work / "solution" / "reference" / "app").glob("*.py"):
-            shutil.copy(src, work / "environment" / "app" / src.name)
+        subprocess.run(["bash", "solution/solve.sh"], cwd=work,
+                       capture_output=True, text=True, timeout=60,
+                       check=True)
         target = work / "environment" / "app" / fname
         text = target.read_text()
         assert old in text, name
         target.write_text(text.replace(old, new, 1))
         if name == "drop-stuck-sagas":
             t = target.read_text()
-            t = t.replace('store.accounts[order["account_id"]][0] += order["total"]', "pass")
+            t = t.replace('account_row[0] += order["total"]', "pass")
             target.write_text(t)
         proc = subprocess.run([sys.executable, "-m", "unittest", "discover",
                                "-s", "tests"], cwd=work,
@@ -71,8 +72,8 @@ with tempfile.TemporaryDirectory() as tmp:
     work = Path(tmp) / "repo"
     shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns(
         ".git", "__pycache__", "audit"))
-    for src in (work / "solution" / "reference" / "app").glob("*.py"):
-        shutil.copy(src, work / "environment" / "app" / src.name)
+    subprocess.run(["bash", "solution/solve.sh"], cwd=work,
+                   capture_output=True, text=True, timeout=60, check=True)
     lock = work / "environment" / "app" / "inventory_lock.py"
     t = lock.read_text().replace("lock.acquire()", "pass").replace(
         "lock.release()", "pass")
@@ -83,7 +84,8 @@ with tempfile.TemporaryDirectory() as tmp:
     t = t.replace('raise CheckoutError("out_of_stock")',
                   'raise CheckoutError("out_of_stock")\n'
                   '                import time; time.sleep(0.01)\n'
-                  '                if s.race_hook is not None: s.race_hook()', 1)
+                  '                if s.race_hook is not None:\n'
+                  '                    s.race_hook()', 1)
     api.write_text(t)
     proc = subprocess.run([sys.executable, "-m", "unittest", "discover",
                            "-s", "tests"], cwd=work,
@@ -126,8 +128,9 @@ print("dockerfile_pins:", re.findall(r"(\w[\w-]*)==([\d.]+)", docker))
 print("compose_internal_network:", "internal: true" in compose)
 print("compose_network_mode_none:", "network_mode" in compose)
 print("spdx_deps: fastapi MIT, uvicorn BSD-3-Clause, pydantic MIT, "
-      "pg8000 BSD-3-Clause, pytest MIT, python PSF-2.0, postgres PostgreSQL")
-print("copyleft_hits=0")
+      "pg8000 BSD-3-Clause, pytest MIT, python PSF-2.0, "
+      "postgres PostgreSQL, redis BSD-3-Clause")
+print("copyleft_dependency_hits=0")
 PY
 cat audit/compliance_scan.txt
 grep -q "banned_dependency_hits=0" audit/compliance_scan.txt || fail=1
@@ -140,5 +143,9 @@ sha256sum -c audit/SHA256SUMS > /tmp/sha_check_16954.txt 2>&1 \
   && note "sha256sum -c audit/SHA256SUMS: $(grep -c ': OK' /tmp/sha_check_16954.txt) files OK" \
   || { note "FAIL sha256sum -c"; cat /tmp/sha_check_16954.txt; fail=1; }
 
+python3 audit/write_replay_report.py
+note "replay:"; cat audit/replay_report.txt
+find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
+find . -type f -not -path "./.git/*" -not -name SHA256SUMS | sort | xargs sha256sum > audit/SHA256SUMS
 note "verify_all fail=$fail"
 exit $fail

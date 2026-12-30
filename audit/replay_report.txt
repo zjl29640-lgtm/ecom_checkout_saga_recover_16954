@@ -1,0 +1,10 @@
+nop Ran 61 tests in 0.196s exit_code=1 expected=fail
+oracle Ran 61 tests in 0.237s exit_code=0 expected=pass
+alt Ran 61 tests in 0.240s exit_code=0 expected=pass
+reference_patch_bytes=6553
+alt_patch_bytes=12063
+patch_text_similarity=0.2620
+starting_source_files=24
+starting_source_bytes=53908
+test_bytes=41719
+isolated_replay=clean copies under temporary directories, starting tree, reference patch and alternative patch

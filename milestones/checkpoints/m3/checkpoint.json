@@ -1,11 +1,6 @@
 {
   "milestone": "M3",
-  "reference_files": [
-    "inventory_lock.py",
-    "checkout_api.py",
-    "payment_webhook.py"
-  ],
-  "tests": [
-    "test_c5_webhook_replay_never_double_captures"
-  ]
+  "checkpoint_dir": "checkpoints/m3",
+  "script": "check.sh",
+  "focus": "payment callback clause C5"
 }

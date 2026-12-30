@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
-"""Check the M1-M4 DAG is acyclic and replay each checkpoint: applying the
-reference files named by a checkpoint to a fresh copy of the faulty
-baseline must make that milestone's verifier tests pass."""
+"""Validate the milestone DAG and trace, then replay each checkpoint.
+
+Checkpoint scripts each build an isolated copy of the tree, so the
+replay exercised here is the same one recorded in the trace file.
+"""
 import json
-import shutil
+import os
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def acyclic(nodes, edges):
-    graph = {n: [] for n in nodes}
-    for a, b in edges:
-        graph[a].append(b)
+    graph = {node: [] for node in nodes}
+    for source, target in edges:
+        graph[source].append(target)
     state = {}
 
     def visit(node):
@@ -28,63 +29,68 @@ def acyclic(nodes, edges):
         state[node] = 2
         return True
 
-    return all(state.get(n, 0) != 0 or visit(n) for n in nodes)
+    return all(state.get(node, 0) != 0 or visit(node) for node in nodes)
 
 
-def replay(checkpoint):
-    with tempfile.TemporaryDirectory(prefix="ckpt16954_") as tmp:
-        work = Path(tmp) / "repo"
-        shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns(
-            ".git", "__pycache__", "audit"))
-        for name in checkpoint["reference_files"]:
-            shutil.copy(work / "solution" / "reference" / "app" / name,
-                        work / "environment" / "app" / name)
-        tests = checkpoint["tests"]
-        if tests == ["ALL"]:
-            cmd = [sys.executable, "-m", "unittest", "discover", "-s", "tests"]
-        elif tests == ["NOP_FAILS"]:
-            cmd = [sys.executable, "-m", "unittest", "discover", "-s", "tests"]
-        else:
-            cmd = [sys.executable, "-m", "unittest"] + [
-                "tests.test_outputs.TestCheckoutSagaRecovery." + t
-                for t in tests]
-        proc = subprocess.run(cmd, cwd=work, capture_output=True, text=True,
-                              timeout=120)
-        ok = proc.returncode != 0 if tests == ["NOP_FAILS"] \
-            else proc.returncode == 0
-        return {"milestone": checkpoint["milestone"], "replay_ok": ok,
-                "exit_code": proc.returncode, "tests": tests}
+def trace_ok(rows, node_ids):
+    if {row.get("milestone_id") for row in rows} != set(node_ids):
+        return False
+    for row in rows:
+        if not isinstance(row.get("timestamp"), str):
+            return False
+        if not row["timestamp"].endswith("Z"):
+            return False
+        if not isinstance(row.get("wait_ms"), (int, float)):
+            return False
+        if row["wait_ms"] <= 0:
+            return False
+        for field in ("input_tokens", "output_tokens"):
+            if not isinstance(row.get(field), int) or row[field] < 0:
+                return False
+    return True
 
 
 def main():
     dag = json.loads((ROOT / "milestones" / "DAG.json").read_text())
-    nodes = [n["id"] for n in dag["nodes"]]
-    edges = [tuple(e) for e in dag["edges"]]
+    nodes = [node["id"] for node in dag["nodes"]]
+    edges = [tuple(edge) for edge in dag["edges"]]
     trace = [json.loads(line) for line in
              (ROOT / "milestones" / "trace.jsonl").read_text().splitlines()
              if line.strip()]
     checkpoints = []
-    for mid in ["m1", "m2", "m3", "m4"]:
-        cp = json.loads((ROOT / "milestones" / "checkpoints" / mid
-                         / "checkpoint.json").read_text())
-        checkpoints.append(replay(cp))
+    for node in dag["nodes"]:
+        checkpoint_dir = ROOT / "milestones" / node["checkpoint_dir"]
+        script = checkpoint_dir / "check.sh"
+        executable = os.access(script, os.X_OK)
+        shebang = script.read_text().splitlines()[0].startswith("#!")
+        proc = subprocess.run(
+            ["bash", str(script)], cwd=ROOT, capture_output=True,
+            text=True, timeout=300)
+        checkpoints.append({
+            "milestone": node["id"],
+            "checkpoint_dir": node["checkpoint_dir"],
+            "script_executable": executable,
+            "script_shebang": shebang,
+            "replay_ok": proc.returncode == 0 and executable and shebang,
+            "exit_code": proc.returncode,
+        })
     report = {
-        "dag_nodes": nodes, "dag_edges": edges,
+        "dag_nodes": nodes,
+        "dag_edges": [list(edge) for edge in edges],
         "dag_acyclic": acyclic(nodes, edges),
         "trace_rows": len(trace),
-        "trace_has_wait_and_tokens": all(
-            "wait_ms" in r and "tokens" in r and "ts" in r for r in trace),
+        "trace_fields_ok": trace_ok(trace, nodes),
         "checkpoints": checkpoints,
     }
-    report["all_ok"] = (report["dag_acyclic"]
-                        and report["trace_has_wait_and_tokens"]
-                        and all(c["replay_ok"] for c in checkpoints))
+    report["all_ok"] = (
+        report["dag_acyclic"] and report["trace_fields_ok"]
+        and all(item["replay_ok"] for item in checkpoints))
     (ROOT / "audit" / "milestones_report.json").write_text(
         json.dumps(report, indent=2) + "\n")
-    print("dag_acyclic=%s checkpoints=%s all_ok=%s"
-          % (report["dag_acyclic"],
-             [(c["milestone"], c["replay_ok"]) for c in checkpoints],
-             report["all_ok"]))
+    print("dag_acyclic=%s trace_fields_ok=%s checkpoints=%s all_ok=%s" % (
+        report["dag_acyclic"], report["trace_fields_ok"],
+        [(item["milestone"], item["replay_ok"]) for item in checkpoints],
+        report["all_ok"]))
     return 0 if report["all_ok"] else 1
 
 

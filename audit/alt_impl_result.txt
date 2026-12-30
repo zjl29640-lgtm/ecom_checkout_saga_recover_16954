@@ -1,7 +1,53 @@
+patching file environment/app/checkout_api.py
+patching file environment/app/inventory_lock.py
+patching file environment/app/outbox_relay.py
+patching file environment/app/payment_webhook.py
+patching file environment/app/saga_orchestrator.py
+patching file environment/app/transaction_engine.py
+alternative solution applied
 test_dockerfile_pins_match_imports (test_anti_cheat.TestAntiCheat.test_dockerfile_pins_match_imports) ... ok
-test_no_hardcoded_verifier_fixture_ids_in_reference (test_anti_cheat.TestAntiCheat.test_no_hardcoded_verifier_fixture_ids_in_reference) ... ok
+test_no_hardcoded_verifier_fixture_ids_in_solutions (test_anti_cheat.TestAntiCheat.test_no_hardcoded_verifier_fixture_ids_in_solutions) ... ok
 test_no_network_or_test_peeking_in_app_code (test_anti_cheat.TestAntiCheat.test_no_network_or_test_peeking_in_app_code) ... ok
-test_solve_script_only_copies_reference_app (test_anti_cheat.TestAntiCheat.test_solve_script_only_copies_reference_app) ... ok
+test_solve_script_applies_patches_without_network (test_anti_cheat.TestAntiCheat.test_solve_script_applies_patches_without_network) ... ok
+test_allocate_discount_sums_exactly (test_domain_modules.TestMoney.test_allocate_discount_sums_exactly) ... ok
+test_clamp_and_weighted_average_and_basket (test_domain_modules.TestMoney.test_clamp_and_weighted_average_and_basket) ... ok
+test_compute_total_floors_at_zero (test_domain_modules.TestMoney.test_compute_total_floors_at_zero) ... ok
+test_format_and_parse_round_trip (test_domain_modules.TestMoney.test_format_and_parse_round_trip) ... ok
+test_percent_discount_rounding (test_domain_modules.TestMoney.test_percent_discount_rounding) ... ok
+test_tax_and_split (test_domain_modules.TestMoney.test_tax_and_split) ... ok
+test_config_loading (test_domain_modules.TestPlatformHelpers.test_config_loading) ... ok
+test_metrics_snapshot (test_domain_modules.TestPlatformHelpers.test_metrics_snapshot) ... ok
+test_pagination_cursor_round_trip (test_domain_modules.TestPlatformHelpers.test_pagination_cursor_round_trip) ... ok
+test_rate_limit_bucket (test_domain_modules.TestPlatformHelpers.test_rate_limit_bucket) ... ok
+test_serialization_round_trip_and_diff (test_domain_modules.TestPlatformHelpers.test_serialization_round_trip_and_diff) ... ok
+test_account_and_coupon_projections (test_domain_modules.TestReadModels.test_account_and_coupon_projections) ... ok
+test_catalog_projections (test_domain_modules.TestReadModels.test_catalog_projections) ... ok
+test_health_search_and_reconciliation_views (test_domain_modules.TestReadModels.test_health_search_and_reconciliation_views) ... ok
+test_order_event_and_report_projections (test_domain_modules.TestReadModels.test_order_event_and_report_projections) ... ok
+test_identifier_rules (test_domain_modules.TestValidation.test_identifier_rules) ... ok
+test_payload_cleaning (test_domain_modules.TestValidation.test_payload_cleaning) ... ok
+test_quantity_and_amount (test_domain_modules.TestValidation.test_quantity_and_amount) ... ok
+test_coupon_race_grants_discount_once (test_edge_cases.TestConcurrencyEdges.test_coupon_race_grants_discount_once) ... ok
+test_parallel_distinct_skus_all_succeed (test_edge_cases.TestConcurrencyEdges.test_parallel_distinct_skus_all_succeed) ... ok
+test_acquire_yields_ordered_keys (test_edge_cases.TestErrorPrecedence.test_acquire_yields_ordered_keys) ... ok
+test_bad_qty_wins_over_stock_and_coupon (test_edge_cases.TestErrorPrecedence.test_bad_qty_wins_over_stock_and_coupon) ... ok
+test_coupon_wins_over_funds (test_edge_cases.TestErrorPrecedence.test_coupon_wins_over_funds) ... ok
+test_duplicate_wins_over_everything (test_edge_cases.TestErrorPrecedence.test_duplicate_wins_over_everything) ... ok
+test_every_failure_leaves_state_untouched (test_edge_cases.TestErrorPrecedence.test_every_failure_leaves_state_untouched) ... ok
+test_lock_trace_records_failed_checkout_in_order (test_edge_cases.TestErrorPrecedence.test_lock_trace_records_failed_checkout_in_order) ... ok
+test_not_found_wins_over_bad_qty (test_edge_cases.TestErrorPrecedence.test_not_found_wins_over_bad_qty) ... ok
+test_ordered_keys_string_tie_break (test_edge_cases.TestErrorPrecedence.test_ordered_keys_string_tie_break) ... ok
+test_quote_does_not_mutate (test_edge_cases.TestErrorPrecedence.test_quote_does_not_mutate) ... ok
+test_stock_wins_over_coupon_and_funds (test_edge_cases.TestErrorPrecedence.test_stock_wins_over_coupon_and_funds) ... ok
+test_compensation_restores_each_balance_exactly (test_edge_cases.TestSagaAndRelayEdges.test_compensation_restores_each_balance_exactly) ... ok
+test_completed_sagas_are_left_alone (test_edge_cases.TestSagaAndRelayEdges.test_completed_sagas_are_left_alone) ... ok
+test_ghost_saga_counted_without_event (test_edge_cases.TestSagaAndRelayEdges.test_ghost_saga_counted_without_event) ... ok
+test_relay_clears_flags_and_returns_sink_values (test_edge_cases.TestSagaAndRelayEdges.test_relay_clears_flags_and_returns_sink_values) ... ok
+test_tampered_chain_delivers_nothing (test_edge_cases.TestSagaAndRelayEdges.test_tampered_chain_delivers_nothing) ... ok
+test_distinct_transaction_is_distinct_capture (test_edge_cases.TestWebhookEdges.test_distinct_transaction_is_distinct_capture) ... ok
+test_replay_wins_over_amount_and_order_checks (test_edge_cases.TestWebhookEdges.test_replay_wins_over_amount_and_order_checks) ... ok
+test_unknown_order_first_delivery (test_edge_cases.TestWebhookEdges.test_unknown_order_first_delivery) ... ok
+test_wrong_amount_records_nothing (test_edge_cases.TestWebhookEdges.test_wrong_amount_records_nothing) ... ok
 test_compose_and_dockerfile_alignment (test_invariants_extra.TestExtraInvariants.test_compose_and_dockerfile_alignment) ... ok
 test_concurrent_recovery_restores_exactly_once (test_invariants_extra.TestExtraInvariants.test_concurrent_recovery_restores_exactly_once) ... ok
 test_concurrent_webhook_replay_captures_once (test_invariants_extra.TestExtraInvariants.test_concurrent_webhook_replay_captures_once) ... ok
@@ -22,7 +68,7 @@ test_c7_seed_parity_816954 (test_outputs.TestCheckoutSagaRecovery.test_c7_seed_p
 test_c8_ledger_parity_after_mixed_workload (test_outputs.TestCheckoutSagaRecovery.test_c8_ledger_parity_after_mixed_workload) ... ok
 
 ----------------------------------------------------------------------
-Ran 22 tests in 0.222s
+Ran 61 tests in 0.240s
 
 OK
 exit_code=0 expected=pass

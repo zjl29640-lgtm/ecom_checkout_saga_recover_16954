@@ -1,6 +1,7 @@
 {
-  "mutants_total": 31,
-  "detected": 31,
+  "mutants_total": 39,
+  "detected": 39,
+  "killed": 39,
   "detection_rate": 1.0,
   "results": [
     {
@@ -69,7 +70,7 @@
     {
       "id": 10,
       "file": "checkout_api.py",
-      "edit": "if coupon is None or coupon[1] is not None:",
+      "edit": "                    if coupon is None or coupon[1] is not None:",
       "status": "detected",
       "exit_code": 1
     },
@@ -104,21 +105,21 @@
     {
       "id": 15,
       "file": "saga_orchestrator.py",
-      "edit": "store.skus[order[\"sku_id\"]][0] += order[\"qty\"]",
+      "edit": "sku_row[0] += order[\"qty\"]",
       "status": "detected",
       "exit_code": 1
     },
     {
       "id": 16,
       "file": "saga_orchestrator.py",
-      "edit": "store.accounts[order[\"account_id\"]][0] += order[\"total\"]",
+      "edit": "account_row[0] += order[\"total\"]",
       "status": "detected",
       "exit_code": 1
     },
     {
       "id": 17,
       "file": "saga_orchestrator.py",
-      "edit": "store.coupons[order[\"coupon_id\"]][1] = None",
+      "edit": "coupon_row[1] = None",
       "status": "detected",
       "exit_code": 1
     },
@@ -217,6 +218,62 @@
       "id": 31,
       "file": "store.py",
       "edit": "prev = self.outbox[-1][\"hash\"] if self.outbox else \"0\" * 64",
+      "status": "detected",
+      "exit_code": 1
+    },
+    {
+      "id": 32,
+      "file": "money.py",
+      "edit": "return net if net > 0 else 0",
+      "status": "detected",
+      "exit_code": 1
+    },
+    {
+      "id": 33,
+      "file": "money.py",
+      "edit": "reduction = (amount_cents * percent + 50) // 100",
+      "status": "detected",
+      "exit_code": 1
+    },
+    {
+      "id": 34,
+      "file": "validation.py",
+      "edit": "if value < 1 or value > MAX_QTY_PER_ORDER:",
+      "status": "detected",
+      "exit_code": 1
+    },
+    {
+      "id": 35,
+      "file": "catalog.py",
+      "edit": "if available <= 0:",
+      "status": "detected",
+      "exit_code": 1
+    },
+    {
+      "id": 36,
+      "file": "orders.py",
+      "edit": "return target in TRANSITIONS.get(current, ())",
+      "status": "detected",
+      "exit_code": 1
+    },
+    {
+      "id": 37,
+      "file": "pagination.py",
+      "edit": "ordered = [item for item in ordered if key(item) > after]",
+      "status": "detected",
+      "exit_code": 1
+    },
+    {
+      "id": 38,
+      "file": "rate_limit.py",
+      "edit": "if self.tokens >= cost:",
+      "status": "detected",
+      "exit_code": 1
+    },
+    {
+      "id": 39,
+      "file": "reconciliation.py",
+      "edit": "\"ok\": debited == expected",
       "status": "detected",
       "exit_code": 1
     }

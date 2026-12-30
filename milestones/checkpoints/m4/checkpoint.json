@@ -1,16 +1,6 @@
 {
   "milestone": "M4",
-  "reference_files": [
-    "inventory_lock.py",
-    "checkout_api.py",
-    "payment_webhook.py",
-    "saga_orchestrator.py",
-    "outbox_relay.py",
-    "store.py",
-    "db_adapter.py",
-    "__init__.py"
-  ],
-  "tests": [
-    "ALL"
-  ]
+  "checkpoint_dir": "checkpoints/m4",
+  "script": "check.sh",
+  "focus": "saga and outbox clauses C4 C6 C8"
 }
