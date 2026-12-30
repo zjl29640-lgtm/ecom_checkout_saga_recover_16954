@@ -1,0 +1,121 @@
+diff --git a/environment/app/checkout_api.py b/environment/app/checkout_api.py
+index 8b28c15..c50e7d8 100644
+--- a/environment/app/checkout_api.py
++++ b/environment/app/checkout_api.py
+@@ -36,22 +36,21 @@ class CheckoutService:
+ 
+     def checkout(self, order_id, sku_id, qty, account_id, coupon_id=None):
+         s = self.store
+-        keys = [("account", account_id), ("sku", sku_id)]
++        keys = [("sku", sku_id)]
+         if coupon_id:
+             keys.append(("coupon", coupon_id))
+-        with acquire(s, keys):
++        keys.append(("account", account_id))
++        with acquire(s, keys), s.lock:
+             if order_id in s.orders:
+                 raise CheckoutError("duplicate_order")
+             sku = s.skus.get(sku_id)
+             acct = s.accounts.get(account_id)
+             if sku is None or acct is None:
+                 raise CheckoutError("not_found")
+-            if qty <= 0:
++            if isinstance(qty, bool) or not isinstance(qty, int) or qty <= 0:
+                 raise CheckoutError("bad_qty")
+             if sku[0] < qty:
+                 raise CheckoutError("out_of_stock")
+-            if s.race_hook is not None:
+-                s.race_hook()
+             discount = 0
+             coupon = None
+             if coupon_id:
+@@ -60,10 +59,10 @@ class CheckoutService:
+                     raise CheckoutError("coupon_unavailable")
+                 discount = coupon[0]
+             total = max(0, sku[2] * qty - discount)
+-            if coupon is not None:
+-                coupon[1] = order_id
+             if acct[0] < total:
+                 raise CheckoutError("insufficient_funds")
++            if coupon is not None:
++                coupon[1] = order_id
+             sku[0] -= qty
+             acct[0] -= total
+             order = {"order_id": order_id, "sku_id": sku_id, "qty": qty,
+@@ -76,7 +75,6 @@ class CheckoutService:
+             return dict(order)
+ 
+ 
+-
+ def create_app(store, host="127.0.0.1", port=0):
+     """Build the ThreadingHTTPServer for this store.
+ 
+diff --git a/environment/app/inventory_lock.py b/environment/app/inventory_lock.py
+index 87f5feb..b7e75be 100644
+--- a/environment/app/inventory_lock.py
++++ b/environment/app/inventory_lock.py
+@@ -11,7 +11,7 @@ RANK = {"sku": 0, "coupon": 1, "account": 2}
+ 
+ 
+ def ordered_keys(keys):
+-    return list(keys)
++    return sorted(keys, key=lambda key: (RANK[key[0]], key[1]))
+ 
+ 
+ def lock_for(store, kind, ident):
+@@ -29,11 +29,14 @@ def trace_kinds(store):
+ @contextmanager
+ def acquire(store, keys):
+     ordered = ordered_keys(keys)
+-    registered = []
+-    for kind, ident in ordered:
+-        registered.append(lock_for(store, kind, ident))
+-        store.lock_trace.append((kind, ident))
++    acquired = []
+     try:
++        for kind, ident in ordered:
++            lock = lock_for(store, kind, ident)
++            lock.acquire()
++            acquired.append(lock)
++            store.lock_trace.append((kind, ident))
+         yield ordered
+     finally:
+-        registered.clear()
++        for lock in reversed(acquired):
++            lock.release()
+diff --git a/environment/app/outbox_relay.py b/environment/app/outbox_relay.py
+index 718ffd7..64f8376 100644
+--- a/environment/app/outbox_relay.py
++++ b/environment/app/outbox_relay.py
+@@ -17,7 +17,7 @@ def relay(store, sink):
+             raise CheckoutError("chain_broken")
+         delivered = []
+         for event in sorted(store.outbox, key=lambda e: e["seq"]):
+-            if event["relayed"] or event["stalled"]:
++            if event["relayed"]:
+                 continue
+             event["stalled"] = False
+             event["relayed"] = True
+diff --git a/environment/app/payment_webhook.py b/environment/app/payment_webhook.py
+index 44b2c7e..80c7546 100644
+--- a/environment/app/payment_webhook.py
++++ b/environment/app/payment_webhook.py
+@@ -14,15 +14,14 @@ def capture_view(store, provider_tx_id):
+ 
+ def handle_webhook(store, provider_tx_id, order_id, amount_cents):
+     with store.lock:
++        if provider_tx_id in store.payments:
++            return {"status": "duplicate", "http": 200,
++                    "provider_tx_id": provider_tx_id}
+         order = store.orders.get(order_id)
+         if order is None:
+             raise CheckoutError("not_found")
+         if amount_cents != order["total"]:
+             raise CheckoutError("amount_mismatch")
+-        existing = store.payments.get(provider_tx_id)
+-        if existing is not None and existing["order_id"] != order_id:
+-            return {"status": "duplicate", "http": 200,
+-                    "provider_tx_id": provider_tx_id}
+         store.payments[provider_tx_id] = {
+             "provider_tx_id": provider_tx_id, "order_id": order_id,
+             "amount": amount_cents}

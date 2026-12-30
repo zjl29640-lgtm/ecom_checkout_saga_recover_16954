@@ -1,0 +1,59 @@
+# Live Docker Verification Proof (#16954 V3.0.0)
+
+- Static AST Reachability: {'pkg': 'app', 'entries': ['http_service', 'main'], 'total_modules': 26, 'reachable_count': 26, 'orphans': []}
+- Exact Duplicate Code/SQL Files: 0
+- Compose Services: ['db', 'cache', 'api', 'solve', 'verify'] (valid=True, drivers_match=True)
+- Patch Divergence (`reference.patch` vs `alt_impl.patch`): SequenceMatcher = 0.383
+- Solve Container Isolation: True
+
+## NOP (Untouched Starter)
+- runner: live_docker_compose
+- verify_rc: 1
+- tail:
+ckoutSagaRecovery.test_c8_ledger_parity_after_mixed_workload)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/tests/test_outputs.py", line 172, in test_c8_ledger_parity_after_mixed_workload
+    self.assertEqual(debited, spent - store.orders["o5"]["total"])
+AssertionError: 5800 != 4800
+
+----------------------------------------------------------------------
+Ran 70 tests in 5.824s
+
+FAILED (failures=22, errors=1, skipped=2)
+
+## Oracle Reference Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- live_pg_proof:
+7
+86
+- live_redis_proof:
+30
+total_commands_processed:1421
+keyspace_hits:4
+keyspace_misses:0
+- tail:
+relay_recovers_stalled_in_sequence) ... ok
+test_c6b_tampered_chain_rejected (test_outputs.TestCheckoutSagaRecovery.test_c6b_tampered_chain_rejected) ... ok
+test_c7_seed_parity_816954 (test_outputs.TestCheckoutSagaRecovery.test_c7_seed_parity_816954) ... ok
+test_c8_ledger_parity_after_mixed_workload (test_outputs.TestCheckoutSagaRecovery.test_c8_ledger_parity_after_mixed_workload) ... ok
+
+----------------------------------------------------------------------
+Ran 70 tests in 6.842s
+
+OK (skipped=2)
+
+## Alternative Independent Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- tail:
+relay_recovers_stalled_in_sequence) ... ok
+test_c6b_tampered_chain_rejected (test_outputs.TestCheckoutSagaRecovery.test_c6b_tampered_chain_rejected) ... ok
+test_c7_seed_parity_816954 (test_outputs.TestCheckoutSagaRecovery.test_c7_seed_parity_816954) ... ok
+test_c8_ledger_parity_after_mixed_workload (test_outputs.TestCheckoutSagaRecovery.test_c8_ledger_parity_after_mixed_workload) ... ok
+
+----------------------------------------------------------------------
+Ran 70 tests in 6.858s
+
+OK (skipped=2)
