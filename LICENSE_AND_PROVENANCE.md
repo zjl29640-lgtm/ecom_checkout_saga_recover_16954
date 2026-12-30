@@ -17,7 +17,7 @@ with attribution retained in this file.
 | --- | --- | --- | --- |
 | pg8000 | 1.31.2 | BSD-3-Clause | direct |
 | redis | 5.2.1 | MIT | direct |
-| scramp | 1.4.5 | BSD-3-Clause | transitive via pg8000 |
+| scramp | 1.4.5 | MIT-0 | transitive via pg8000 |
 | asn1crypto | 1.5.1 | MIT | transitive via scramp |
 | python-dateutil | 2.9.0.post0 | Apache-2.0 OR BSD-3-Clause | transitive via pg8000 |
 | six | 1.16.0 | MIT | transitive via python-dateutil |

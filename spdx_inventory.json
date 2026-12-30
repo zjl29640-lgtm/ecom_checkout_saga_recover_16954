@@ -5,7 +5,7 @@
     {"name": "redis", "version": "5.2.1", "spdx": "MIT"}
   ],
   "transitive_dependencies": [
-    {"name": "scramp", "version": "1.4.5", "spdx": "BSD-3-Clause", "via": "pg8000"},
+    {"name": "scramp", "version": "1.4.5", "spdx": "MIT-0", "via": "pg8000"},
     {"name": "asn1crypto", "version": "1.5.1", "spdx": "MIT", "via": "scramp"},
     {"name": "python-dateutil", "version": "2.9.0.post0", "spdx": "Apache-2.0 OR BSD-3-Clause", "via": "pg8000"},
     {"name": "six", "version": "1.16.0", "spdx": "MIT", "via": "python-dateutil"}
