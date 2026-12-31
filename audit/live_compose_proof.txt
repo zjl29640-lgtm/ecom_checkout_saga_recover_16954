@@ -10,7 +10,8 @@
 - runner: live_docker_compose
 - verify_rc: 1
 - tail:
-ckoutSagaRecovery.test_c8_ledger_parity_after_mixed_workload)
+=============================
+FAIL: test_c8_ledger_parity_after_mixed_workload (test_outputs.TestCheckoutSagaRecovery.test_c8_ledger_parity_after_mixed_workload)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
   File "/workspace/tests/test_outputs.py", line 172, in test_c8_ledger_parity_after_mixed_workload
@@ -18,7 +19,7 @@ Traceback (most recent call last):
 AssertionError: 5800 != 4800
 
 ----------------------------------------------------------------------
-Ran 70 tests in 5.824s
+Ran 70 tests in 7.057s
 
 FAILED (failures=22, errors=1, skipped=2)
 
@@ -30,17 +31,17 @@ FAILED (failures=22, errors=1, skipped=2)
 86
 - live_redis_proof:
 30
-total_commands_processed:1421
+total_commands_processed:1425
 keyspace_hits:4
 keyspace_misses:0
 - tail:
-relay_recovers_stalled_in_sequence) ... ok
+_c6_outbox_relay_recovers_stalled_in_sequence (test_outputs.TestCheckoutSagaRecovery.test_c6_outbox_relay_recovers_stalled_in_sequence) ... ok
 test_c6b_tampered_chain_rejected (test_outputs.TestCheckoutSagaRecovery.test_c6b_tampered_chain_rejected) ... ok
 test_c7_seed_parity_816954 (test_outputs.TestCheckoutSagaRecovery.test_c7_seed_parity_816954) ... ok
 test_c8_ledger_parity_after_mixed_workload (test_outputs.TestCheckoutSagaRecovery.test_c8_ledger_parity_after_mixed_workload) ... ok
 
 ----------------------------------------------------------------------
-Ran 70 tests in 6.842s
+Ran 70 tests in 8.674s
 
 OK (skipped=2)
 
@@ -48,12 +49,12 @@ OK (skipped=2)
 - runner: live_docker_compose
 - verify_rc: 0
 - tail:
-relay_recovers_stalled_in_sequence) ... ok
+c6_outbox_relay_recovers_stalled_in_sequence (test_outputs.TestCheckoutSagaRecovery.test_c6_outbox_relay_recovers_stalled_in_sequence) ... ok
 test_c6b_tampered_chain_rejected (test_outputs.TestCheckoutSagaRecovery.test_c6b_tampered_chain_rejected) ... ok
 test_c7_seed_parity_816954 (test_outputs.TestCheckoutSagaRecovery.test_c7_seed_parity_816954) ... ok
 test_c8_ledger_parity_after_mixed_workload (test_outputs.TestCheckoutSagaRecovery.test_c8_ledger_parity_after_mixed_workload) ... ok
 
 ----------------------------------------------------------------------
-Ran 70 tests in 6.858s
+Ran 70 tests in 10.080s
 
 OK (skipped=2)
