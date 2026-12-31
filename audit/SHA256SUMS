@@ -23,7 +23,7 @@ d782426fc5f2008b8e1a7ad8994297442f87e009b11a50fdb9c3f15bc8380e92  ./audit/oracle
 5cef3bbd4efc77245b42af61f347937b30332753b2a2bf283327e3836f8e0960  ./audit/verify_milestones.py
 26064205c0fd8a9cd4d6ac0574979f3bd9e4162fdfdf32d1c3a158eaa2fde787  ./audit/write_replay_report.py
 443275f2393fa2041a753f1c7809789ba1fb5dfbd56de9227ca59a19d3baaaac  ./db/init/001_init.sql
-a8f8ce5a1a472f96a17d7a92ec09ae39be9f50037042250bedb848f00f156b2e  ./docker-compose.yml
+64eb39d9fb2cea98c7032be991de219174ad436c1f7d04734d51c7fab0cee956  ./docker-compose.yml
 5ff87f819a157a8446ff579b199029b6c2382dd6c692df392e788d6151b3ed6e  ./environment/app/__init__.py
 b9efcf74a651319dad93e511a147f9cdf28ab972c66464adc50d64d733dfae0a  ./environment/app/accounts.py
 902a6f1c46faf3fcce8206dd43cfb24d6bd171b43e0152fb6f0dc93f6c9eb953  ./environment/app/cache_adapter.py

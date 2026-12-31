@@ -47,6 +47,8 @@ services:
       REDIS_HOST: cache
       REDIS_PORT: "6379"
       HTTP_PORT: "8080"
+    volumes:
+      - ./environment/app:/workspace/app:ro
     expose:
       - "8080"
     healthcheck:
